@@ -1,18 +1,18 @@
 # Releases
 
 ::: warning Important notice
-- The current official release is **0.4.0**, available as a Maven dependency.
-- The `main` branch corresponds to **0.5.0**, which is not released yet and will be published later.
-- This documentation is written for **0.5.0** and describes the latest behavior of `main`.
-- As a result, the **0.4.0 release installed from Maven does not support** the 0.5 features described here.
+- The current official release is **0.5.0**, available as a Maven dependency.
+- The `main` branch corresponds to **0.5.0**.
+- This documentation is written for **0.5.0** and matches the published Maven artifacts.
+- When upgrading from 0.4.0, read the "Changes and migration" section below and `CHANGELOG.md` first.
 :::
 
 ## Version overview
 
 | Version | Status | Date | Summary |
 | --- | --- | --- | --- |
-| `0.5.0` | In development | — | Adds enum conversion, field encryption, desensitization, retry, slow logging, tree building and snowflake IDs |
-| `0.4.0` | Released | 2026-11-13 | Logical deletion, condition groups, Specification executor; current stable version |
+| `0.5.0` | Released | 2026-12-05 | Adds enum conversion, field encryption, desensitization, retry, slow logging, tree building and snowflake IDs |
+| `0.4.0` | Released | 2026-11-13 | Logical deletion, condition groups, Specification executor; previous stable version |
 | `0.3.0` | Released | 2026-11-13 | Annotation-driven conditions, safe sorting, fetch join paging |
 | `0.2.1` | Released | 2026-11-12 | Example and stability adjustments, no API changes |
 | `0.2.0` | Released | 2026-11-12 | Chained Specification builder `SpecWrapper` |
@@ -34,7 +34,7 @@
 
 `starter` only brings in `core`, `convert` and `autoconfigure`; `extension` has to be added separately in both versions.
 
-## 0.5.0 (in development)
+## 0.5.0
 
 ### New: field conversion and data security
 
@@ -94,7 +94,7 @@
 - Without `neopen.jpa.encryption.key`, reading or writing `@EncryptedField` fields throws `JpaPlusException` instead of silently storing plaintext.
 - The new aspects are enabled by default and can be disabled with the switches above.
 
-## 0.4.0 (current release)
+## 0.4.0 (previous version)
 
 ### Scope
 
@@ -145,6 +145,5 @@
 
 ## Choosing a version
 
-- **Stable usage**: depend on 0.4.0 and use the capabilities documented for 0.4.0.
-- **Try 0.5 early**: clone the repository, run `mvn install -DskipTests` to install into the local repository, then point the dependency version at the locally built artifact.
-- **Wait for the release**: once 0.5.0 is published, this documentation and the Maven artifacts will match.
+- **Stable usage**: depend on 0.5.0; this documentation matches the published artifacts.
+- **Upgrading from 0.4.0**: read the "Changes and migration" section and the 0.5.0 entry in `CHANGELOG.md` before bumping the dependency.

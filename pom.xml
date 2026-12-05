@@ -186,7 +186,7 @@
                         <configuration>
                             <header>${maven.multiModuleProjectDirectory}/HEADER.txt</header>
                             <properties>
-                                <owner>neopen</owner>
+                                <owner>neopen (余一叶知秋尽)</owner>
                                 <year>2026</year>
                             </properties>
                             <includes>
