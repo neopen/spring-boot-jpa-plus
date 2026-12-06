@@ -68,5 +68,22 @@ class JdbcBatchHibernateCustomizerTest {
         assertThat(jdbcBatch.isOrderUpdates()).isTrue();
         assertThatThrownBy(() -> jdbcBatch.setBatchSize(0))
                 .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> jdbcBatch.setBatchSize(-1))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /**
+     * 验证指标阈值必须大于 0。
+     */
+    @Test
+    void shouldRejectInvalidMetricsThreshold() {
+        JpaPlusProperties.Metrics metrics =
+                new JpaPlusProperties.Metrics();
+
+        assertThat(metrics.isEnabled()).isFalse();
+        assertThat(metrics.getSlowThresholdMs()).isEqualTo(1000L);
+        assertThatThrownBy(() -> metrics.setSlowThresholdMs(0L))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("metrics.slow-threshold-ms");
     }
 }

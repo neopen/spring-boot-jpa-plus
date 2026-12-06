@@ -226,6 +226,47 @@ class DataScopesTest {
                 .hasMessageContaining("must not be empty");
     }
 
+    /**
+     * 验证空组合方式被拒绝。
+     */
+    @Test
+    void shouldRejectNullLogic() {
+        assertThatThrownBy(() -> new DataRule("deptId", List.of(1L), null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("logic must not be null");
+    }
+
+    /**
+     * 验证提供者返回 {@code null} 时不限制数据。
+     */
+    @Test
+    void shouldSkipWhenRulesNull() {
+        DataScopes.setProvider(type -> null);
+
+        Specification<Order> business = (r, q, c) -> mock(Predicate.class);
+
+        assertThat(DataScopes.filter(Order.class, business))
+                .isSameAs(business);
+    }
+
+    /**
+     * 验证异常后跳过状态恢复，且空操作不会修改线程状态。
+     */
+    @Test
+    void shouldRestoreIgnoreAfterExceptionAndRejectNullAction() {
+        assertThatThrownBy(() -> DataScopes.callIgnored(() -> {
+            throw new IllegalStateException("business failure");
+        })).isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("business failure");
+
+        assertThat(DataScopes.isIgnored()).isFalse();
+
+        assertThatThrownBy(() -> DataScopes.callIgnored(null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("must not be null");
+        assertThat(DataScopes.isIgnored()).isFalse();
+    }
+
     /** 测试实体。 */
     private static class Order {
 

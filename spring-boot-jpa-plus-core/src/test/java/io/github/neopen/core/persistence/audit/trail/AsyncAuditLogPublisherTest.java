@@ -170,6 +170,33 @@ class AsyncAuditLogPublisherTest {
         }, 0))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Queue capacity");
+
+        assertThatThrownBy(() -> new AsyncAuditLogPublisher(
+                entry -> {
+                },
+                16,
+                0
+        )).isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Worker threads");
+    }
+
+    /**
+     * 验证 {@code null} 记录被忽略，重复关闭保持幂等。
+     */
+    @Test
+    void shouldIgnoreNullEntryAndAllowRepeatedClose() {
+        List<AuditEntry> received = new CopyOnWriteArrayList<>();
+        AsyncAuditLogPublisher publisher = new AsyncAuditLogPublisher(
+                received::add,
+                16
+        );
+
+        publisher.publish(null);
+        publisher.close();
+        publisher.close();
+
+        assertThat(publisher.isClosed()).isTrue();
+        assertThat(received).isEmpty();
     }
 
     /**

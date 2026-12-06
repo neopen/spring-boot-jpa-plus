@@ -220,6 +220,59 @@ class TenantsTest {
         assertThat(order.tenantId).isNull();
     }
 
+    /**
+     * 验证已有租户值不会被当前租户覆盖。
+     */
+    @Test
+    void shouldNotOverwriteExistingTenant() {
+        Tenants.setProvider(() -> "t2");
+        Order order = new Order();
+        order.tenantId = "t1";
+
+        new TenantListener().preUpdate(order);
+
+        assertThat(order.tenantId).isEqualTo("t1");
+    }
+
+    /**
+     * 验证业务异常后跳过状态仍然恢复。
+     */
+    @Test
+    void shouldRestoreIgnoreAfterException() {
+        Tenants.setProvider(() -> "t1");
+
+        assertThatThrownBy(() -> Tenants.callIgnored(() -> {
+            throw new IllegalStateException("business failure");
+        })).isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("business failure");
+
+        assertThat(Tenants.isIgnored()).isFalse();
+        assertThat(Tenants.currentTenant()).isEqualTo("t1");
+    }
+
+    /**
+     * 验证非法数字租户在查询转换时快速失败。
+     */
+    @Test
+    void shouldRejectMalformedNumericTenant() {
+        Tenants.setProvider(() -> "not-a-number");
+
+        assertThatThrownBy(() -> Tenants.filter(NumberOrder.class))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Cannot convert tenant");
+    }
+
+    /**
+     * 验证空操作被拒绝且不会留下跳过状态。
+     */
+    @Test
+    void shouldRejectNullIgnoredAction() {
+        assertThatThrownBy(() -> Tenants.callIgnored(null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("must not be null");
+        assertThat(Tenants.isIgnored()).isFalse();
+    }
+
     /** 带字符串租户字段的实体。 */
     private static class Order {
 

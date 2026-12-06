@@ -27,6 +27,8 @@ import io.github.neopen.demo.bean.vo.OrderVo;
 import io.github.neopen.demo.persistence.repo.OrderRepo;
 import io.github.neopen.demo.service.OrderService;
 import io.github.neopen.demo.service.QueryFeatureService;
+import io.github.neopen.core.persistence.manager.JpaPlusHqlExecutor;
+import io.github.neopen.core.persistence.manager.JpaPlusSqlExecutor;
 import io.github.neopen.demo.support.TestDataFactory;
 import io.github.neopen.extension.response.Json;
 import jakarta.persistence.EntityManager;
@@ -43,6 +45,8 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -73,6 +77,14 @@ class QueryCapabilityIntegrationTest {
     /** 查询能力示例服务。 */
     @Autowired
     private QueryFeatureService queryFeatureService;
+
+    /** HQL 执行器。 */
+    @Autowired
+    private JpaPlusHqlExecutor hqlExecutor;
+
+    /** 原生 SQL 执行器。 */
+    @Autowired
+    private JpaPlusSqlExecutor sqlExecutor;
 
     /**
      * 验证流式查询按主键升序返回未删除订单。
@@ -154,6 +166,11 @@ class QueryCapabilityIntegrationTest {
                 .extracting(Order::getOrderNo)
                 .containsExactly("EX-001", "EX-002");
         assertThat(slice.hasNext()).isTrue();
+
+        try (Stream<Order> stream = executor.stream(specification)) {
+            assertThat(stream.map(Order::getOrderNo).toList())
+                    .containsExactly("EX-001", "EX-002", "EX-003");
+        }
     }
 
     /**
@@ -214,6 +231,54 @@ class QueryCapabilityIntegrationTest {
         assertThat(orders)
                 .extracting(Order::getOrderNo)
                 .containsExactlyInAnyOrder("NP-001", "NP-002");
+    }
+
+    /**
+     * 验证 HQL 流查询绑定命名参数并返回真实结果。
+     *
+     * @throws Exception 新增订单失败时抛出
+     */
+    @Test
+    void shouldStreamHqlResults() throws Exception {
+        orderService.add(TestDataFactory.orderParam("HS-001", "PAID"));
+        orderService.add(TestDataFactory.orderParam("HS-002", "PAID"));
+        orderService.add(TestDataFactory.orderParam("HS-003", "CANCELLED"));
+        entityManager.flush();
+        entityManager.clear();
+
+        try (Stream<String> stream = hqlExecutor.stream(
+                "select o.orderNo from Order o "
+                        + "where o.orderNo like :prefix and o.status = :status "
+                        + "order by o.orderNo",
+                Map.of("prefix", "HS-%", "status", "PAID"),
+                String.class
+        )) {
+            assertThat(stream.toList()).containsExactly("HS-001", "HS-002");
+        }
+    }
+
+    /**
+     * 验证原生 SQL 流查询与实体映射。
+     *
+     * @throws Exception 新增订单失败时抛出
+     */
+    @Test
+    void shouldStreamSqlResults() throws Exception {
+        orderService.add(TestDataFactory.orderParam("SS-001", "PAID"));
+        orderService.add(TestDataFactory.orderParam("SS-002", "PAID"));
+        entityManager.flush();
+        entityManager.clear();
+
+        try (Stream<Order> stream = sqlExecutor.stream(
+                "select * from t_order where order_no like :prefix "
+                        + "order by order_no",
+                Map.of("prefix", "SS-%"),
+                Order.class
+        )) {
+            assertThat(stream.toList())
+                    .extracting(Order::getOrderNo)
+                    .containsExactly("SS-001", "SS-002");
+        }
     }
 
     /** 带条件分组的订单查询参数。 */

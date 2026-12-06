@@ -17,6 +17,9 @@ package io.github.neopen.demo.integration;
 
 import io.github.neopen.core.persistence.audit.trail.AuditAction;
 import io.github.neopen.core.persistence.audit.trail.AuditEntry;
+import io.github.neopen.core.persistence.datascope.IgnoreDataScope;
+import io.github.neopen.core.persistence.spec.JpaPlusSpecExecutor;
+import io.github.neopen.core.persistence.tenant.IgnoreTenant;
 import io.github.neopen.demo.bean.entity.DocumentRecord;
 import io.github.neopen.demo.service.DocumentFeatureService;
 import io.github.neopen.demo.support.DemoAuditStore;
@@ -28,6 +31,8 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -52,6 +57,10 @@ class DocumentFeatureIntegrationTest {
     /** 实体管理器。 */
     @Autowired
     private EntityManager entityManager;
+
+    /** 用于验证真实 Spring AOP 代理的运维服务。 */
+    @Autowired
+    private MaintenanceProbe maintenanceProbe;
 
     /**
      * 清理演示上下文与变更历史。
@@ -218,5 +227,132 @@ class DocumentFeatureIntegrationTest {
                 .filteredOn(document -> "DOC-UP-1".equals(document.getDocNo()))
                 .extracting(DocumentRecord::getTitle)
                 .containsExactly("新标题");
+    }
+
+    /**
+     * 验证 {@code @IgnoreTenant} 在真实 Spring 代理中可以跨租户查询。
+     */
+    @Test
+    void shouldIgnoreTenantThroughSpringProxy() {
+        DemoContext.setTenant("tenant-ignore-a");
+        documentFeatureService.create("DOC-IT-1", "租户 A", 10L);
+        DemoContext.setTenant("tenant-ignore-b");
+        documentFeatureService.create("DOC-IT-2", "租户 B", 10L);
+
+        DemoContext.setTenant("tenant-ignore-a");
+
+        assertThat(maintenanceProbe.countAllTenants())
+                .isGreaterThanOrEqualTo(2L);
+        assertThat(documentFeatureService.list())
+                .extracting(DocumentRecord::getDocNo)
+                .containsExactly("DOC-IT-1");
+    }
+
+    /**
+     * 验证 {@code @IgnoreDataScope} 在真实 Spring 代理中可以跨部门查询。
+     */
+    @Test
+    void shouldIgnoreDataScopeThroughSpringProxy() {
+        DemoContext.setTenant("tenant-ignore-dept");
+        documentFeatureService.create("DOC-ID-1", "部门 10", 10L);
+        documentFeatureService.create("DOC-ID-2", "部门 20", 20L);
+        DemoContext.setDeptId(10L);
+
+        assertThat(maintenanceProbe.countAllDepartments())
+                .isGreaterThanOrEqualTo(2L);
+        assertThat(documentFeatureService.list())
+                .extracting(DocumentRecord::getDocNo)
+                .containsExactly("DOC-ID-1");
+    }
+
+    /**
+     * 验证空查询结果、不存在主键与重复恢复等边界行为。
+     */
+    @Test
+    void shouldHandleEmptyAndMissingDocuments() {
+        DemoContext.setTenant("tenant-empty");
+        DemoContext.setDeptId(999L);
+
+        assertThat(documentFeatureService.list()).isEmpty();
+        assertThat(documentFeatureService.restore(-1L)).isZero();
+        assertThat(documentFeatureService.remove(-1L)).isZero();
+
+        documentFeatureService.create(
+                "DOC-EMPTY-1",
+                "无权限查看",
+                10L
+        );
+
+        assertThat(documentFeatureService.list()).isEmpty();
+    }
+
+    /**
+     * 测试专用 Bean，验证注解由 Spring AOP 而不是手工代理生效。
+     */
+    @TestConfiguration
+    static class MaintenanceConfiguration {
+
+        /**
+         * 注册运维探针。
+         *
+         * @return 运维探针
+         */
+        @Bean
+        MaintenanceProbe maintenanceProbe(EntityManager entityManager) {
+            return new MaintenanceProbe(entityManager);
+        }
+    }
+
+    /**
+     * 跨租户与跨部门查询探针。
+     */
+    public static class MaintenanceProbe {
+
+        /** 实体管理器。 */
+        private final EntityManager entityManager;
+
+        /**
+         * 创建探针。
+         *
+         * @param entityManager 实体管理器
+         */
+        public MaintenanceProbe(EntityManager entityManager) {
+            this.entityManager = entityManager;
+        }
+
+        /**
+         * 跨租户统计文档数。
+         *
+         * @return 文档总数
+         */
+        @IgnoreTenant
+        @Transactional(readOnly = true)
+        public long countAllTenants() {
+            return countDocuments();
+        }
+
+        /**
+         * 跨部门统计文档数。
+         *
+         * @return 文档总数
+         */
+        @IgnoreDataScope
+        @Transactional(readOnly = true)
+        public long countAllDepartments() {
+            return countDocuments();
+        }
+
+        /**
+         * 使用与业务服务相同的执行器统计当前过滤条件下的文档。
+         *
+         * @return 文档数
+         */
+        private long countDocuments() {
+            return JpaPlusSpecExecutor.of(
+                            entityManager,
+                            DocumentRecord.class
+                    )
+                    .count(null);
+        }
     }
 }

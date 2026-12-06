@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.aop.aspectj.annotation.AspectJProxyFactory;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * {@link IgnoreFilterAspect} 单元测试。
@@ -75,6 +76,36 @@ class IgnoreFilterAspectTest {
         Probe probe = proxy();
 
         assertThat(probe.plain()).isFalse();
+    }
+
+    /**
+     * 验证方法抛出异常后两个跳过状态都恢复。
+     */
+    @Test
+    void shouldRestoreFiltersAfterException() {
+        Probe probe = proxy();
+
+        assertThatThrownBy(probe::fail)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("failure");
+
+        assertThat(Tenants.isIgnored()).isFalse();
+        assertThat(DataScopes.isIgnored()).isFalse();
+    }
+
+    /**
+     * 验证类级注解对所有公共方法生效。
+     */
+    @Test
+    void shouldApplyClassLevelAnnotations() {
+        ClassLevelProbe probe = new ClassLevelProbe();
+        AspectJProxyFactory factory = new AspectJProxyFactory(probe);
+        factory.addAspect(new IgnoreFilterAspect());
+        ClassLevelProbe proxy = factory.getProxy();
+
+        assertThat(proxy.readAll()).isTrue();
+        assertThat(Tenants.isIgnored()).isFalse();
+        assertThat(DataScopes.isIgnored()).isFalse();
     }
 
     /**
@@ -141,6 +172,38 @@ class IgnoreFilterAspectTest {
          */
         public boolean plain() {
             return Tenants.isIgnored() || DataScopes.isIgnored();
+        }
+
+        /**
+         * 标注两个注解但始终抛出异常。
+         */
+        @IgnoreTenant
+        @IgnoreDataScope
+        public void fail() {
+            throw new IllegalStateException("failure");
+        }
+    }
+
+    /**
+     * 类级注解测试目标。
+     */
+    @IgnoreTenant
+    @IgnoreDataScope
+    public static class ClassLevelProbe {
+
+        /**
+         * 创建测试目标。
+         */
+        public ClassLevelProbe() {
+        }
+
+        /**
+         * 检查两个过滤器是否被跳过。
+         *
+         * @return 都被跳过时返回 {@code true}
+         */
+        public boolean readAll() {
+            return Tenants.isIgnored() && DataScopes.isIgnored();
         }
     }
 }

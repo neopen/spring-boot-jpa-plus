@@ -15,8 +15,12 @@
  */
 package io.github.neopen.autoconfigure;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -26,6 +30,7 @@ import java.sql.SQLException;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -155,5 +160,118 @@ class JpaPlusMetricsTest {
         assertThatThrownBy(() -> new JpaPlusMetrics(null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("MeterRegistry");
+    }
+
+    /**
+     * 验证指标自动配置默认不注册，开启后绑定阈值并注册核心 Bean。
+     */
+    @Test
+    void shouldRegisterAutoConfigurationOnlyWhenEnabled() {
+        ApplicationContextRunner runner = new ApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(
+                        JpaPlusMetricsAutoConfiguration.class
+                ))
+                .withBean(
+                        MeterRegistry.class,
+                        () -> new SimpleMeterRegistry()
+                );
+
+        runner.run(context -> assertThat(context)
+                .doesNotHaveBean(JpaPlusMetrics.class));
+
+        runner.withPropertyValues(
+                        "neopen.jpa.metrics.enabled=true",
+                        "neopen.jpa.metrics.slow-threshold-ms=250"
+                )
+                .run(context -> {
+                    assertThat(context).hasSingleBean(JpaPlusMetrics.class);
+                    assertThat(context).hasSingleBean(
+                            JpaPlusMetricsBeanPostProcessor.class
+                    );
+                    assertThat(context.getBean(JpaPlusProperties.class)
+                            .getMetrics()
+                            .getSlowThresholdMs())
+                            .isEqualTo(250L);
+                });
+    }
+
+    /**
+     * 验证普通数据源被包装，非数据源 Bean 保持不变。
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void shouldWrapDataSourceOnlyOnce() {
+        JpaPlusMetrics metrics = new JpaPlusMetrics(
+                new SimpleMeterRegistry()
+        );
+        ObjectProvider<JpaPlusMetrics> provider = mock(ObjectProvider.class);
+        DataSource dataSource = mock(DataSource.class);
+        Object other = new Object();
+
+        when(provider.getIfAvailable()).thenReturn(metrics);
+
+        JpaPlusMetricsBeanPostProcessor processor =
+                new JpaPlusMetricsBeanPostProcessor(provider, 1000L);
+
+        Object wrapped = processor.postProcessAfterInitialization(
+                dataSource,
+                "dataSource"
+        );
+
+        assertThat(wrapped).isInstanceOf(SlowSqlMetricsDataSource.class);
+        assertThat(processor.postProcessAfterInitialization(
+                wrapped,
+                "dataSource"
+        )).isSameAs(wrapped);
+        assertThat(processor.postProcessAfterInitialization(
+                other,
+                "other"
+        )).isSameAs(other);
+    }
+
+    /**
+     * 验证指标 Bean 尚未就绪时不包装数据源。
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void shouldLeaveDataSourceUntouchedWithoutMetrics() {
+        ObjectProvider<JpaPlusMetrics> provider = mock(ObjectProvider.class);
+        DataSource dataSource = mock(DataSource.class);
+
+        when(provider.getIfAvailable()).thenReturn(null);
+
+        JpaPlusMetricsBeanPostProcessor processor =
+                new JpaPlusMetricsBeanPostProcessor(provider, 1000L);
+
+        assertThat(processor.postProcessAfterInitialization(
+                dataSource,
+                "dataSource"
+        )).isSameAs(dataSource);
+    }
+
+    /**
+     * 验证路由数据源直接注入指标而不是再次包装。
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void shouldBindMetricsToRoutingDataSource() {
+        JpaPlusMetrics metrics = new JpaPlusMetrics(
+                new SimpleMeterRegistry()
+        );
+        ObjectProvider<JpaPlusMetrics> provider = mock(ObjectProvider.class);
+        JpaPlusRoutingDataSource routing = mock(
+                JpaPlusRoutingDataSource.class
+        );
+
+        when(provider.getIfAvailable()).thenReturn(metrics);
+
+        JpaPlusMetricsBeanPostProcessor processor =
+                new JpaPlusMetricsBeanPostProcessor(provider, 1000L);
+
+        assertThat(processor.postProcessAfterInitialization(
+                routing,
+                "routingDataSource"
+        )).isSameAs(routing);
+        verify(routing).setMetrics(metrics);
     }
 }
