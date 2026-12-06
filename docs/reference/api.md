@@ -8,7 +8,7 @@
 | --- | --- |
 | `io.github.neopen.core.persistence.dao.JpaPlusDao` | 通用数据访问接口 |
 | `io.github.neopen.core.persistence.dao.AbstractJpaPlusDao` | 基于 `EntityManager` 的 DAO 抽象实现 |
-| `io.github.neopen.core.persistence.batch.BatchOperation` | 批量 persist / merge / remove 与分批消费 |
+| `io.github.neopen.core.persistence.batch.BatchOperation` | 批量 persist / merge / remove、分批消费与按业务键 upsert |
 | `io.github.neopen.core.persistence.query.QueryWrapper` | 动态条件查询构造器 |
 | `io.github.neopen.core.persistence.query.QueryOperator` | 动态条件运算符枚举 |
 | `io.github.neopen.core.persistence.condition.QueryCondition` | 注解式查询条件 |
@@ -22,11 +22,20 @@
 | `io.github.neopen.core.persistence.page.PageParams` | 请求分页参数，校验页码、每页数量与排序 |
 | `io.github.neopen.core.scope.JpaPlusScope` | 数据源作用域上下文，隔离逻辑删除、审计、加密与批量开关 |
 | `io.github.neopen.core.persistence.logicdelete.LogicDelete` | 逻辑删除字段注解 |
-| `io.github.neopen.core.persistence.logicdelete.LogicDeletes` | 逻辑删除过滤与删除操作 |
+| `io.github.neopen.core.persistence.logicdelete.LogicDeletes` | 逻辑删除过滤、删除与恢复操作 |
 | `io.github.neopen.core.persistence.audit.CreatedAt` / `UpdatedAt` / `CreatedBy` / `UpdatedBy` | 审计字段注解 |
 | `io.github.neopen.core.persistence.audit.AuditListener` | 审计字段实体监听器 |
 | `io.github.neopen.core.persistence.audit.Audits` | 审计运行时开关与配置 |
 | `io.github.neopen.core.persistence.audit.AuditorProvider` | 当前操作人提供者 SPI |
+| `io.github.neopen.core.persistence.audit.trail.Audited` | 变更历史实体标记 |
+| `io.github.neopen.core.persistence.audit.trail.AuditTrailListener` | 变更历史实体监听器 |
+| `io.github.neopen.core.persistence.audit.trail.AuditTrails` | 变更历史运行时开关与发布者 |
+| `io.github.neopen.core.persistence.audit.trail.AuditLogPublisher` | 变更记录发布者 SPI |
+| `io.github.neopen.core.persistence.audit.trail.AuditEntry` / `AuditChange` / `AuditAction` | 变更记录模型 |
+| `io.github.neopen.core.persistence.tenant.TenantId` | 租户字段注解 |
+| `io.github.neopen.core.persistence.tenant.TenantListener` / `TenantProvider` / `Tenants` | 租户写入填充与查询过滤 |
+| `io.github.neopen.core.persistence.datascope.DataRule` / `DataPermissionProvider` / `DataScopes` | 行级数据权限规则、提供者与过滤 |
+| `io.github.neopen.core.persistence.datasource.DataSource` / `DataSourceContext` | 数据源切换注解与线程上下文 |
 | `io.github.neopen.core.persistence.mapping.ResultMapper` | 结果到 DTO 的映射器 |
 | `io.github.neopen.core.persistence.hql.HqlWrapper` | HQL 链式构建器 |
 | `io.github.neopen.core.persistence.hql.HqlOperator` / `StandardHqlOperator` | HQL 自定义运算符接口与内置实现 |
@@ -64,7 +73,10 @@
 | --- | --- |
 | `io.github.neopen.autoconfigure.JpaPlusProperties` | `neopen.jpa.*` 配置绑定 |
 | `io.github.neopen.autoconfigure.JpaPlusAutoConfiguration` | 执行器注册与运行时配置应用 |
-| `io.github.neopen.autoconfigure.JpaPlusRuntimeConfigurer` | 把配置写入静态开关（批量大小、逻辑删除、审计、加密） |
+| `io.github.neopen.autoconfigure.JpaPlusRuntimeConfigurer` | 把配置写入静态开关（批量大小、逻辑删除、审计、加密、租户、数据权限、变更历史） |
+| `io.github.neopen.autoconfigure.JpaPlusDataSourceAutoConfiguration` | 动态数据源自动配置 |
+| `io.github.neopen.autoconfigure.JpaPlusRoutingDataSource` | 按逻辑名称路由的数据源 |
+| `io.github.neopen.autoconfigure.DataSourceAspect` | `@DataSource` 切换切面 |
 
 ## extension
 

@@ -8,7 +8,7 @@ User-facing entry classes are listed by module. For complete signatures and para
 | --- | --- |
 | `io.github.neopen.core.persistence.dao.JpaPlusDao` | Generic data access interface |
 | `io.github.neopen.core.persistence.dao.AbstractJpaPlusDao` | Abstract DAO implementation based on `EntityManager` |
-| `io.github.neopen.core.persistence.batch.BatchOperation` | Batch persist / merge / remove and chunked consumption |
+| `io.github.neopen.core.persistence.batch.BatchOperation` | Batch persist / merge / remove, chunked consumption and business-key upsert |
 | `io.github.neopen.core.persistence.query.QueryWrapper` | Dynamic condition query builder |
 | `io.github.neopen.core.persistence.query.QueryOperator` | Dynamic condition operator enum |
 | `io.github.neopen.core.persistence.condition.QueryCondition` | Annotation-based query conditions |
@@ -22,11 +22,20 @@ User-facing entry classes are listed by module. For complete signatures and para
 | `io.github.neopen.core.persistence.page.PageParams` | Request paging parameters with page, size and sort validation |
 | `io.github.neopen.core.scope.JpaPlusScope` | Datasource scope context isolating logic-delete, audit, encryption and batch switches |
 | `io.github.neopen.core.persistence.logicdelete.LogicDelete` | Logic delete field annotation |
-| `io.github.neopen.core.persistence.logicdelete.LogicDeletes` | Logic delete filtering and delete operations |
+| `io.github.neopen.core.persistence.logicdelete.LogicDeletes` | Logic delete filtering, deletion and restoration |
 | `io.github.neopen.core.persistence.audit.CreatedAt` / `UpdatedAt` / `CreatedBy` / `UpdatedBy` | Audit field annotations |
 | `io.github.neopen.core.persistence.audit.AuditListener` | Audit field entity listener |
 | `io.github.neopen.core.persistence.audit.Audits` | Audit runtime switches and configuration |
 | `io.github.neopen.core.persistence.audit.AuditorProvider` | SPI that supplies the current auditor |
+| `io.github.neopen.core.persistence.audit.trail.Audited` | Marks an entity for change history |
+| `io.github.neopen.core.persistence.audit.trail.AuditTrailListener` | Change history entity listener |
+| `io.github.neopen.core.persistence.audit.trail.AuditTrails` | Change history runtime switches and publisher |
+| `io.github.neopen.core.persistence.audit.trail.AuditLogPublisher` | Change record publisher SPI |
+| `io.github.neopen.core.persistence.audit.trail.AuditEntry` / `AuditChange` / `AuditAction` | Change record model |
+| `io.github.neopen.core.persistence.tenant.TenantId` | Tenant field annotation |
+| `io.github.neopen.core.persistence.tenant.TenantListener` / `TenantProvider` / `Tenants` | Tenant filling on write and filtering on query |
+| `io.github.neopen.core.persistence.datascope.DataRule` / `DataPermissionProvider` / `DataScopes` | Row-level rules, provider and filtering |
+| `io.github.neopen.core.persistence.datasource.DataSource` / `DataSourceContext` | Datasource switching annotation and thread context |
 | `io.github.neopen.core.persistence.mapping.ResultMapper` | Mapper from results to DTOs |
 | `io.github.neopen.core.persistence.hql.HqlWrapper` | Chained HQL builder |
 | `io.github.neopen.core.persistence.hql.HqlOperator` / `StandardHqlOperator` | HQL custom operator interface and built-in implementation |
@@ -64,7 +73,10 @@ User-facing entry classes are listed by module. For complete signatures and para
 | --- | --- |
 | `io.github.neopen.autoconfigure.JpaPlusProperties` | `neopen.jpa.*` property binding |
 | `io.github.neopen.autoconfigure.JpaPlusAutoConfiguration` | Executor registration and runtime configuration application |
-| `io.github.neopen.autoconfigure.JpaPlusRuntimeConfigurer` | Writes configuration into static switches (batch size, logic delete, audit, encryption) |
+| `io.github.neopen.autoconfigure.JpaPlusRuntimeConfigurer` | Writes configuration into static switches (batch size, logic delete, audit, encryption, tenant, data permission, change history) |
+| `io.github.neopen.autoconfigure.JpaPlusDataSourceAutoConfiguration` | Dynamic datasource auto-configuration |
+| `io.github.neopen.autoconfigure.JpaPlusRoutingDataSource` | Routing datasource resolved by logical name |
+| `io.github.neopen.autoconfigure.DataSourceAspect` | `@DataSource` switching aspect |
 
 ## extension
 
