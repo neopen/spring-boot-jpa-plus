@@ -2,8 +2,8 @@
 
 ::: warning Important notice
 - The current official release is **0.6.0**, available as a Maven dependency.
-- The `main` branch corresponds to **0.6.0**.
-- This documentation is written for **0.6.0** and matches the published Maven artifacts.
+- The `main` branch corresponds to **0.7.0-SNAPSHOT** and contains the capabilities under development for 0.7.0.
+- This documentation is written for **0.7.0-SNAPSHOT**; 0.7.0 features require a build from source, while released features follow the 0.6.0 artifacts.
 - Versions 0.5.0 and earlier do not include the multi-tenancy, data-permission, change-history and dynamic-datasource capabilities described here.
 :::
 
@@ -11,6 +11,7 @@
 
 | Version | Status | Date | Summary |
 | --- | --- | --- | --- |
+| `0.7.0` | In development | — | Filter skipping, OR-composed rules with association paths, streaming queries, JDBC batching, Micrometer metrics and async audit publishing |
 | `0.6.0` | Released | 2026-12-06 | Multi-tenancy, row-level data permission, change history, dynamic data sources with read/write splitting, logical-delete restoration and batch upsert |
 | `0.5.0` | Released | 2026-12-05 | Adds enum conversion, field encryption, desensitization, retry, slow logging, tree building and snowflake IDs |
 | `0.4.0` | Released | 2026-11-13 | Logical deletion, condition groups, Specification executor; previous stable version |
@@ -238,5 +239,6 @@
 
 ## Choosing a version
 
-- **Stable usage**: depend on 0.6.0; this documentation matches the published artifacts.
+- **Stable usage**: depend on 0.6.0; it does not include the 0.7.0 features under development.
+- **Try 0.7.0**: build `0.7.0-SNAPSHOT` from `main` to use filter skipping, OR-composed rules, streaming queries, JDBC batching, metrics and async audit publishing.
 - **Upgrading from 0.5.0**: 0.6.0 removes no existing API; the new capabilities are enabled by default but only take effect when `@TenantId` is declared, a provider is registered, or `@Audited` is present.

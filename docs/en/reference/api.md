@@ -16,7 +16,7 @@ User-facing entry classes are listed by module. For complete signatures and para
 | `io.github.neopen.core.persistence.condition.QueryConditionMapper` | Resolver from a parameter object to a condition list |
 | `io.github.neopen.core.persistence.spec.SpecWrapper` | Chained `Specification` builder |
 | `io.github.neopen.core.persistence.spec.SpecOperator` / `StandardSpecOperator` | Custom operator interface and built-in implementation |
-| `io.github.neopen.core.persistence.spec.JpaPlusSpecExecutor` | `Specification` executor (pagination, slices, counting, deletion) |
+| `io.github.neopen.core.persistence.spec.JpaPlusSpecExecutor` | `Specification` executor (pagination, slices, counting, deletion, streaming) |
 | `io.github.neopen.core.persistence.spec.FetchJoinPaging` | Three-stage fetch join pagination |
 | `io.github.neopen.core.persistence.sort.Sorts` | Safe sort resolver |
 | `io.github.neopen.core.persistence.page.PageParams` | Request paging parameters with page, size and sort validation |
@@ -32,19 +32,22 @@ User-facing entry classes are listed by module. For complete signatures and para
 | `io.github.neopen.core.persistence.audit.trail.AuditTrails` | Change history runtime switches and publisher |
 | `io.github.neopen.core.persistence.audit.trail.AuditLogPublisher` | Change record publisher SPI |
 | `io.github.neopen.core.persistence.audit.trail.AuditEntry` / `AuditChange` / `AuditAction` | Change record model |
+| `io.github.neopen.core.persistence.audit.trail.AsyncAuditLogPublisher` | Bounded-queue async publisher that drops and warns when full |
 | `io.github.neopen.core.persistence.tenant.TenantId` | Tenant field annotation |
-| `io.github.neopen.core.persistence.tenant.TenantListener` / `TenantProvider` / `Tenants` | Tenant filling on write and filtering on query |
-| `io.github.neopen.core.persistence.datascope.DataRule` / `DataPermissionProvider` / `DataScopes` | Row-level rules, provider and filtering |
+| `io.github.neopen.core.persistence.tenant.IgnoreTenant` | Skips tenant filtering temporarily at method or class level |
+| `io.github.neopen.core.persistence.tenant.TenantListener` / `TenantProvider` / `Tenants` | Tenant filling, query filtering and code-level skipping |
+| `io.github.neopen.core.persistence.datascope.DataRule` / `DataPermissionProvider` / `DataScopes` | Row-level rules, provider, filtering and code-level skipping |
+| `io.github.neopen.core.persistence.datascope.IgnoreDataScope` | Skips data-permission filtering temporarily at method or class level |
 | `io.github.neopen.core.persistence.datasource.DataSource` / `DataSourceContext` | Datasource switching annotation and thread context |
 | `io.github.neopen.core.persistence.mapping.ResultMapper` | Mapper from results to DTOs |
 | `io.github.neopen.core.persistence.hql.HqlWrapper` | Chained HQL builder |
 | `io.github.neopen.core.persistence.hql.HqlOperator` / `StandardHqlOperator` | HQL custom operator interface and built-in implementation |
 | `io.github.neopen.core.persistence.hql.HqlQuery` | Build artifact: statement, count statement, parameters, sorting |
-| `io.github.neopen.core.persistence.manager.JpaPlusHqlExecutor` | HQL executor |
+| `io.github.neopen.core.persistence.manager.JpaPlusHqlExecutor` | HQL executor with pagination, counting and streaming |
 | `io.github.neopen.core.persistence.sql.SqlWrapper` | Chained native SQL builder |
 | `io.github.neopen.core.persistence.sql.SqlOperator` / `StandardSqlOperator` | SQL custom operator interface and built-in implementation |
 | `io.github.neopen.core.persistence.sql.SqlQuery` | Build artifact: statement, count statement, parameters, sorting |
-| `io.github.neopen.core.persistence.manager.JpaPlusSqlExecutor` | Native SQL executor |
+| `io.github.neopen.core.persistence.manager.JpaPlusSqlExecutor` | Native SQL executor with pagination, counting and streaming |
 | `io.github.neopen.core.persistence.convert.EnumValue` | Enum persisted value annotation |
 | `io.github.neopen.core.persistence.convert.EnumValues` | Conversion between enum values and constants |
 | `io.github.neopen.core.persistence.convert.EnumValueConverter` | Base class of enum JPA converters |
@@ -77,6 +80,12 @@ User-facing entry classes are listed by module. For complete signatures and para
 | `io.github.neopen.autoconfigure.JpaPlusDataSourceAutoConfiguration` | Dynamic datasource auto-configuration |
 | `io.github.neopen.autoconfigure.JpaPlusRoutingDataSource` | Routing datasource resolved by logical name |
 | `io.github.neopen.autoconfigure.DataSourceAspect` | `@DataSource` switching aspect |
+| `io.github.neopen.autoconfigure.IgnoreFilterAspect` | `@IgnoreTenant` / `@IgnoreDataScope` skipping aspect |
+| `io.github.neopen.autoconfigure.JdbcBatchHibernateCustomizer` | Writes Hibernate JDBC batching settings |
+| `io.github.neopen.autoconfigure.JpaPlusMetrics` | Datasource routing and slow SQL metrics |
+| `io.github.neopen.autoconfigure.JpaPlusMetricsAutoConfiguration` | Metrics auto-configuration; requires `micrometer-core` |
+| `io.github.neopen.autoconfigure.JpaPlusMetricsBeanPostProcessor` | Wraps datasources to collect metrics |
+| `io.github.neopen.autoconfigure.SlowSqlMetricsDataSource` | Datasource proxy counting slow SQL events |
 
 ## extension
 

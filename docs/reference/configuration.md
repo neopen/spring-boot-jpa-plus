@@ -28,6 +28,12 @@
 | `neopen.jpa.encryption.active-key-id` | `String` | 空 | 当前加密使用的密钥编号；配置多把密钥时必须指定 |
 | `neopen.jpa.slow-sql.enabled` | `boolean` | `false` | 是否记录慢 SQL，开启后通过 Hibernate 阈值输出 |
 | `neopen.jpa.slow-sql.threshold-ms` | `long` | `1000` | 慢 SQL 阈值，单位毫秒，必须大于 0 |
+| `neopen.jpa.jdbc-batch.enabled` | `boolean` | `false` | 是否把 JDBC 批量参数写入 Hibernate |
+| `neopen.jpa.jdbc-batch.batch-size` | `int` | `50` | 对应 `hibernate.jdbc.batch_size` |
+| `neopen.jpa.jdbc-batch.order-inserts` | `boolean` | `true` | 对应 `hibernate.order_inserts` |
+| `neopen.jpa.jdbc-batch.order-updates` | `boolean` | `true` | 对应 `hibernate.order_updates` |
+| `neopen.jpa.metrics.enabled` | `boolean` | `false` | 是否注册数据源路由与慢 SQL 指标，需引入 `micrometer-core` |
+| `neopen.jpa.metrics.slow-threshold-ms` | `long` | `1000` | 慢 SQL 指标判定阈值，单位毫秒 |
 | `neopen.jpa.convert.date-validation.enabled` | `boolean` | `true` | 是否注册日期字符串校验切面；由自动配置条件直接读取，convert 模块不存在时自动跳过 |
 | `neopen.jpa.scopes.<name>` | `object` | 空 | 按数据源作用域覆盖上述开关，见下文「多数据源作用域隔离」 |
 
@@ -81,6 +87,14 @@ neopen:
     slow-sql:
       enabled: true
       threshold-ms: 1000
+    jdbc-batch:
+      enabled: false
+      batch-size: 50
+      order-inserts: true
+      order-updates: true
+    metrics:
+      enabled: false
+      slow-threshold-ms: 1000
     convert:
       date-validation:
         enabled: true
@@ -109,6 +123,8 @@ neopen:
 | `encryption.enabled` / `encryption.key` | `EncryptedFields.setEnabled(...)`、`EncryptedFields.setKey(...)`（仅在配置了密钥时写入） |
 | `encryption.keys` / `encryption.active-key-id` | `EncryptedFields.setKeys(...)`（配置了多密钥时优先使用） |
 | `slow-sql.enabled` / `slow-sql.threshold-ms` | 注册 `SlowSqlHibernateCustomizer`，写入 Hibernate 慢查询阈值 |
+| `jdbc-batch.*` | 注册 `JdbcBatchHibernateCustomizer`，写入 Hibernate JDBC 批量参数 |
+| `metrics.*` | 注册 `JpaPlusMetricsAutoConfiguration`，统计数据源路由与慢 SQL 次数（需 `micrometer-core`） |
 | `convert.date-validation.enabled` | 注册 `DateStrAspect`（convert 模块存在时） |
 
 这些值在应用启动时写入静态开关，因此同一 JVM 内的所有使用方共享。运行期也可以通过对应工具类的 setter 调整。

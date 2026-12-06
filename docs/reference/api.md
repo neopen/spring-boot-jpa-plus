@@ -16,7 +16,7 @@
 | `io.github.neopen.core.persistence.condition.QueryConditionMapper` | 参数对象到条件列表的解析器 |
 | `io.github.neopen.core.persistence.spec.SpecWrapper` | `Specification` 链式构建器 |
 | `io.github.neopen.core.persistence.spec.SpecOperator` / `StandardSpecOperator` | 自定义运算符接口与内置实现 |
-| `io.github.neopen.core.persistence.spec.JpaPlusSpecExecutor` | `Specification` 执行器（分页、切片、计数、删除） |
+| `io.github.neopen.core.persistence.spec.JpaPlusSpecExecutor` | `Specification` 执行器（分页、切片、计数、删除、流式） |
 | `io.github.neopen.core.persistence.spec.FetchJoinPaging` | fetch join 三段式分页 |
 | `io.github.neopen.core.persistence.sort.Sorts` | 安全排序解析器 |
 | `io.github.neopen.core.persistence.page.PageParams` | 请求分页参数，校验页码、每页数量与排序 |
@@ -32,19 +32,22 @@
 | `io.github.neopen.core.persistence.audit.trail.AuditTrails` | 变更历史运行时开关与发布者 |
 | `io.github.neopen.core.persistence.audit.trail.AuditLogPublisher` | 变更记录发布者 SPI |
 | `io.github.neopen.core.persistence.audit.trail.AuditEntry` / `AuditChange` / `AuditAction` | 变更记录模型 |
+| `io.github.neopen.core.persistence.audit.trail.AsyncAuditLogPublisher` | 有界队列异步发布变更记录，满时丢弃并告警 |
 | `io.github.neopen.core.persistence.tenant.TenantId` | 租户字段注解 |
-| `io.github.neopen.core.persistence.tenant.TenantListener` / `TenantProvider` / `Tenants` | 租户写入填充与查询过滤 |
-| `io.github.neopen.core.persistence.datascope.DataRule` / `DataPermissionProvider` / `DataScopes` | 行级数据权限规则、提供者与过滤 |
+| `io.github.neopen.core.persistence.tenant.IgnoreTenant` | 方法或类级别临时跳过租户过滤 |
+| `io.github.neopen.core.persistence.tenant.TenantListener` / `TenantProvider` / `Tenants` | 租户写入填充、查询过滤与代码级跳过 |
+| `io.github.neopen.core.persistence.datascope.DataRule` / `DataPermissionProvider` / `DataScopes` | 行级数据权限规则、提供者、过滤与代码级跳过 |
+| `io.github.neopen.core.persistence.datascope.IgnoreDataScope` | 方法或类级别临时跳过数据权限过滤 |
 | `io.github.neopen.core.persistence.datasource.DataSource` / `DataSourceContext` | 数据源切换注解与线程上下文 |
 | `io.github.neopen.core.persistence.mapping.ResultMapper` | 结果到 DTO 的映射器 |
 | `io.github.neopen.core.persistence.hql.HqlWrapper` | HQL 链式构建器 |
 | `io.github.neopen.core.persistence.hql.HqlOperator` / `StandardHqlOperator` | HQL 自定义运算符接口与内置实现 |
 | `io.github.neopen.core.persistence.hql.HqlQuery` | 构建产物：语句、count 语句、参数、排序 |
-| `io.github.neopen.core.persistence.manager.JpaPlusHqlExecutor` | HQL 执行器 |
+| `io.github.neopen.core.persistence.manager.JpaPlusHqlExecutor` | HQL 执行器，支持分页、计数与流式查询 |
 | `io.github.neopen.core.persistence.sql.SqlWrapper` | 原生 SQL 链式构建器 |
 | `io.github.neopen.core.persistence.sql.SqlOperator` / `StandardSqlOperator` | SQL 自定义运算符接口与内置实现 |
 | `io.github.neopen.core.persistence.sql.SqlQuery` | 构建产物：语句、count 语句、参数、排序 |
-| `io.github.neopen.core.persistence.manager.JpaPlusSqlExecutor` | 原生 SQL 执行器 |
+| `io.github.neopen.core.persistence.manager.JpaPlusSqlExecutor` | 原生 SQL 执行器，支持分页、计数与流式查询 |
 | `io.github.neopen.core.persistence.convert.EnumValue` | 枚举持久化值注解 |
 | `io.github.neopen.core.persistence.convert.EnumValues` | 枚举值与常量互转 |
 | `io.github.neopen.core.persistence.convert.EnumValueConverter` | 枚举 JPA 转换器基类 |
@@ -77,6 +80,12 @@
 | `io.github.neopen.autoconfigure.JpaPlusDataSourceAutoConfiguration` | 动态数据源自动配置 |
 | `io.github.neopen.autoconfigure.JpaPlusRoutingDataSource` | 按逻辑名称路由的数据源 |
 | `io.github.neopen.autoconfigure.DataSourceAspect` | `@DataSource` 切换切面 |
+| `io.github.neopen.autoconfigure.IgnoreFilterAspect` | `@IgnoreTenant` / `@IgnoreDataScope` 跳过切面 |
+| `io.github.neopen.autoconfigure.JdbcBatchHibernateCustomizer` | 写入 Hibernate JDBC 批量参数 |
+| `io.github.neopen.autoconfigure.JpaPlusMetrics` | 数据源路由与慢 SQL 指标采集 |
+| `io.github.neopen.autoconfigure.JpaPlusMetricsAutoConfiguration` | 指标自动配置，需引入 `micrometer-core` |
+| `io.github.neopen.autoconfigure.JpaPlusMetricsBeanPostProcessor` | 包装数据源以采集指标 |
+| `io.github.neopen.autoconfigure.SlowSqlMetricsDataSource` | 统计慢 SQL 次数的数据源代理 |
 
 ## extension
 

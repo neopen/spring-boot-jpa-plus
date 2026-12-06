@@ -28,6 +28,12 @@ Unless stated otherwise, properties are bound by `JpaPlusProperties` with the pr
 | `neopen.jpa.encryption.active-key-id` | `String` | empty | Key id used for new ciphertext; required when multiple keys are configured |
 | `neopen.jpa.slow-sql.enabled` | `boolean` | `false` | Whether to log slow SQL through Hibernate's threshold |
 | `neopen.jpa.slow-sql.threshold-ms` | `long` | `1000` | Slow SQL threshold in milliseconds, must be greater than 0 |
+| `neopen.jpa.jdbc-batch.enabled` | `boolean` | `false` | Whether to write JDBC batching settings to Hibernate |
+| `neopen.jpa.jdbc-batch.batch-size` | `int` | `50` | Maps to `hibernate.jdbc.batch_size` |
+| `neopen.jpa.jdbc-batch.order-inserts` | `boolean` | `true` | Maps to `hibernate.order_inserts` |
+| `neopen.jpa.jdbc-batch.order-updates` | `boolean` | `true` | Maps to `hibernate.order_updates` |
+| `neopen.jpa.metrics.enabled` | `boolean` | `false` | Whether to register datasource routing and slow SQL metrics; requires `micrometer-core` |
+| `neopen.jpa.metrics.slow-threshold-ms` | `long` | `1000` | Slow SQL metric threshold in milliseconds |
 | `neopen.jpa.convert.date-validation.enabled` | `boolean` | `true` | Whether to register the date validation aspect; read directly by the auto-configuration condition and skipped when the convert module is absent |
 | `neopen.jpa.scopes.<name>` | `object` | empty | Overrides the switches above per datasource scope, see "Multi-datasource scope isolation" below |
 
@@ -81,6 +87,14 @@ neopen:
     slow-sql:
       enabled: true
       threshold-ms: 1000
+    jdbc-batch:
+      enabled: false
+      batch-size: 50
+      order-inserts: true
+      order-updates: true
+    metrics:
+      enabled: false
+      slow-threshold-ms: 1000
     convert:
       date-validation:
         enabled: true
@@ -109,6 +123,8 @@ neopen:
 | `encryption.enabled` / `encryption.key` | `EncryptedFields.setEnabled(...)`, `EncryptedFields.setKey(...)` (written only when the key is configured) |
 | `encryption.keys` / `encryption.active-key-id` | `EncryptedFields.setKeys(...)` (used when multiple keys are configured) |
 | `slow-sql.enabled` / `slow-sql.threshold-ms` | Registers `SlowSqlHibernateCustomizer` with Hibernate's slow query threshold |
+| `jdbc-batch.*` | Registers `JdbcBatchHibernateCustomizer` with Hibernate's JDBC batching settings |
+| `metrics.*` | Registers `JpaPlusMetricsAutoConfiguration` to count datasource routing and slow SQL events (requires `micrometer-core`) |
 | `convert.date-validation.enabled` | Registers `DateStrAspect` when the convert module is present |
 
 These values are written to static switches when the application starts, so all consumers in the same JVM share them. They can also be adjusted at runtime through the setters of the corresponding utility classes.
