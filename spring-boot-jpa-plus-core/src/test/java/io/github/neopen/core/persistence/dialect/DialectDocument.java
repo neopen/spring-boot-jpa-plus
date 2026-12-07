@@ -23,12 +23,16 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
+import java.util.Map;
 
 /**
  * 方言集成测试实体。
  *
- * <p>同时声明逻辑删除、租户与部门字段，用于验证 MySQL / PostgreSQL
- * 下的过滤、批量写入与流式查询。</p>
+ * <p>同时声明逻辑删除、租户、数据权限与 JSON 字段，用于验证
+ * MySQL / PostgreSQL 下的过滤、批量与类型映射。</p>
  */
 @Entity
 @Table(name = "dialect_document")
@@ -56,36 +60,51 @@ public class DialectDocument {
     @Column(name = "status")
     private String status;
 
+    /** 业务负载。 */
+    @Column(name = "payload")
+    private String payload;
+
     /** 逻辑删除标记。 */
     @LogicDelete
     @Column(name = "deleted", nullable = false)
     private Boolean deleted = Boolean.FALSE;
+
+    /** JSON 扩展属性，PostgreSQL 映射为 jsonb。 */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "attributes")
+    private Map<String, Object> attributes;
 
     /** JPA 需要无参构造器。 */
     public DialectDocument() {
     }
 
     /**
-     * 创建测试实体。
+     * 创建完整实体。
      *
-     * @param docNo    业务键
-     * @param tenantId 租户
-     * @param deptId   部门
-     * @param status   状态
-     * @param deleted  是否已删除
+     * @param docNo      业务键
+     * @param tenantId   租户
+     * @param deptId     部门
+     * @param status     状态
+     * @param payload    业务负载
+     * @param deleted    是否已删除
+     * @param attributes JSON 扩展属性
      */
     public DialectDocument(
             String docNo,
             String tenantId,
             Long deptId,
             String status,
-            Boolean deleted
+            String payload,
+            Boolean deleted,
+            Map<String, Object> attributes
     ) {
         this.docNo = docNo;
         this.tenantId = tenantId;
         this.deptId = deptId;
         this.status = status;
+        this.payload = payload;
         this.deleted = deleted;
+        this.attributes = attributes;
     }
 
     /**
@@ -134,11 +153,29 @@ public class DialectDocument {
     }
 
     /**
+     * 获取业务负载。
+     *
+     * @return 业务负载
+     */
+    public String getPayload() {
+        return payload;
+    }
+
+    /**
      * 获取逻辑删除标记。
      *
      * @return 逻辑删除标记
      */
     public Boolean getDeleted() {
         return deleted;
+    }
+
+    /**
+     * 获取 JSON 扩展属性。
+     *
+     * @return JSON 扩展属性
+     */
+    public Map<String, Object> getAttributes() {
+        return attributes;
     }
 }

@@ -24,7 +24,8 @@ import java.util.Map;
 /**
  * PostgreSQL 方言集成测试。
  *
- * <p>未安装或未启动 Docker 时整类跳过，不影响本地构建。</p>
+ * <p>JSON 字段在 PostgreSQL 下映射为 jsonb；未安装或未启动 Docker 时
+ * 整类跳过，不影响本地构建。</p>
  */
 @Testcontainers(disabledWithoutDocker = true)
 class PostgreSqlDialectIntegrationTest

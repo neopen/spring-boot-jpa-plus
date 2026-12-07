@@ -40,7 +40,9 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
 
-      # 运行器自带 Docker，MySQL / PostgreSQL Testcontainers 用例会真实执行。
+      # 覆盖 CI 构建缓存的 Spring Boot 版本，执行全量 verify。
+      # 运行器自带 Docker，MySQL / PostgreSQL 的 Testcontainers 用例会真实执行。
+      # 重试参数用于缓解 Maven Central 偶发 429。
       - name: Verify
         run: >
           mvn -B -ntp verify -Dgpg.skip=true

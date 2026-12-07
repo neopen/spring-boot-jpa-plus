@@ -1,0 +1,203 @@
+# 版本路线：0.8 → 0.9 → 1.0
+
+本文档确定 0.7.0 之后的推进方向、0.8 的范围与验收标准，以及 1.0 的进入条件。
+
+## 现状快照
+
+| 项 | 当前状态 |
+| --- | --- |
+| 代码版本 | `0.8.0-SNAPSHOT`（`dev` 分支，已推送） |
+| Maven 已发布版本 | `0.4.x`（0.5 / 0.6 / 0.7 能力均未对外发布） |
+| 模块 | core / autoconfigure / convert / starter / extension / examples |
+| 技术基线 | JDK 17、Spring Boot 3.4.13、Hibernate 6.6.x |
+| 测试 | 421 个单元与集成测试（MySQL / PostgreSQL 用例需 Docker，无 Docker 时跳过 10 个），全量构建通过 |
+| 文档 | 中英文 VitePress 站点，构建通过 |
+| 发布链路 | `.github/workflows/publish-maven.yml`（打 `v*` 标签触发 Central + GitHub Packages + Release） |
+| 文档发布 | `.github/workflows/deploy-docs.yml` |
+
+## 版本策略
+
+**结论：先 0.8，再按反馈决定是否需要 0.9，最后进入 1.0。**
+
+- 0.8 定位为「首个功能完整版本」，把 0.5–0.7 累积的能力一次性交付，用于收集真实使用反馈。
+- 0.9 作为能力增强版本，按 P3 计划交付游标分页、流式分批与上下文传播，不引入破坏性变更。
+- 1.0 表示 API 冻结与兼容性承诺，必须满足下文「1.0 进入条件」后才能发布。
+
+不在 0.8 直接跳到 1.0 的原因：
+
+1. 0.5–0.7 的 API 尚未经过外部项目使用，冻结为时过早。
+2. 0.7 仍存在行为变更（`DataRule` 改为 record、`upsertAll` 清理时机），说明 API 仍在演进。
+3. 1.0 需要的弃用政策、迁移指南、兼容矩阵、性能基线尚未就绪。
+
+## 0.8 范围与任务拆分
+
+### 一、发布可用性（P0）
+
+| 编号 | 任务 | 验收标准 |
+| --- | --- | --- |
+| R1 | 版本切换为 `0.8.0-SNAPSHOT`，梳理发布前检查清单 | 全模块版本一致，`mvn verify` 通过 |
+| R2 | Central 发布链路演练（签名、staging、javadoc/sources） | 本地或 CI 产出的 staging 包含全部 6 个模块 |
+| R3 | 发布说明与 `0.4 → 0.8` 迁移指南 | 迁移指南覆盖新增配置、行为变更与升级步骤 |
+| R4 | 打 `v0.8.0` 标签完成首次正式发布 | Central 可拉取依赖，GitHub Release 生成 |
+
+R1 进展（2026-11-23）：
+
+- 全量 `mvn verify` 通过：8 个模块、421 个测试（10 个方言用例无 Docker 时跳过），SpotBugs 零高危，JaCoCo 门槛达标；版本号与模块坐标一致。
+- R3 已完成：`docs/guide/migration-0.4-to-0.8.md` 与英文版补齐 0.8 新增配置（指标、上下文传播）、游标分页 / 流式分批 / 上下文传播的启用方式、行为变化与回滚说明。
+- R2 部分完成：本地 `altDeploymentRepository` staging 产出父 POM 与 5 个模块；core / autoconfigure / convert / extension 含 jar + sources + javadoc，starter 改为 pom 打包仅含 POM，避免空 jar 与缺失 javadoc。签名与 Central 上传待 CI Secrets 就绪后执行。
+
+### 二、兼容性矩阵（P1）
+
+| 编号 | 任务 | 验收标准 |
+| --- | --- | --- |
+| C1 | JDK 17 / 21 构建验证 | 两个 JDK 下 `mvn verify` 全绿 |
+| C2 | Spring Boot 3.2 / 3.3 / 3.4 / 3.5 兼容验证 | 至少覆盖 3.2 与 3.5，自动配置正常加载 |
+| C3 | Hibernate 6.4 / 6.5 / 6.6 兼容验证 | 过滤链、批量、流式查询在三个版本下行为一致 |
+| C4 | H2 / MySQL / PostgreSQL 方言集成测试 | 逻辑删除、JSONB、批量 upsert、流式查询各有集成用例 |
+
+C1 – C3 进展（2026-11-23）：
+
+- C1 已完成：JDK 21.0.2 与 JDK 17.0.13 下全量 `mvn verify` 均通过，测试、SpotBugs 与覆盖率门槛结果一致。
+- C2 已完成：Spring Boot 3.2.12、3.3.5、3.5.0 下全量 `mvn verify` 均通过；Boot 3.2 的 Javadoc 严格模式需为 Spring 6.1 `@Nullable` 提供 JSR-305 注解，已通过 `additionalDependencies` 固定。
+- C3 已完成：Hibernate 6.4.10（Boot 3.2.12）、6.5.3（Boot 3.3.5）、6.6.39（Boot 3.4.13）下全量 `mvn verify` 均通过，过滤链、批量与流式查询用例在三个版本下结果一致。
+
+C4 进展（2026-11-23）：
+
+- 新增 MySQL 8.4 与 PostgreSQL 16 的 Testcontainers 方言用例，覆盖逻辑删除 / 租户 / 数据权限过滤、批量 upsert、HQL 流式分批与 JSON 字段往返；未检测到 Docker 时整类跳过（本地 10 个用例跳过，构建通过）。
+- 新增 `.github/workflows/compatibility.yml`：JDK 17 / 21 × Spring Boot 3.2.12 / 3.3.5 / 3.4.13 / 3.5.0 矩阵执行全量 `verify`，CI 运行器自带 Docker，方言用例会真实执行。
+
+### 三、API 一致性（P1）
+
+| 编号 | 任务 | 验收标准 |
+| --- | --- | --- |
+| A1 | 公开 API 盘点（注解、执行器、工具类、配置前缀） | 输出冻结候选清单，标注 `public` 但不应暴露的类型 |
+| A2 | 异常体系统一 | 参数校验统一 `IllegalArgumentException`，状态错误统一专用异常 |
+| A3 | 配置项命名与校验统一 | `neopen.jpa.*` 全部有默认值、说明与非法值校验 |
+| A4 | javadoc 完整度 | `maven-javadoc-plugin` 严格模式下无警告失败 |
+
+A1 – A4 进展（2026-11-23）：
+
+- A1 已完成：`API-REVIEW.md` 盘点 core / autoconfigure / convert / extension 的 124 个 public 类型，按稳定 / 扩展点 / 内部三级归类，并列出 6 项待冻结问题。
+- A2 已完成：异常语义在 0.8 统一为参数非法 `IllegalArgumentException`、状态不满足 `IllegalStateException`、限流 `RateLimitException`、实体元数据与转换失败 `JpaPlusException`，变更点记录在 `API-REVIEW.md`。
+- A4 已完成：`maven-javadoc-plugin` 开启 `doclint=all` 与 `failOnWarnings=true`，五个发布模块在严格模式下零告警；benchmarks 与 demo 不对外提供 API，跳过 javadoc。
+- A3 已完成：盘点 `neopen.jpa.*` 全部配置项，确认均有默认值与 Javadoc 说明；补齐 `neopen.jpa.datasource.primary / read-target / write-target` 的空白校验，并新增对应用例。
+
+### 四、性能与质量（P2）
+
+| 编号 | 任务 | 验收标准 |
+| --- | --- | --- |
+| F1 | 基准测试（批量 upsert、流式查询、过滤链） | 输出基线数据，写入文档 |
+| F2 | 指标与日志开销评估 | 关闭时零开销，开启时开销可量化 |
+| Q1 | JaCoCo 覆盖率统计与门槛 | core / autoconfigure 行覆盖率不低于既定门槛 |
+| Q2 | 静态检查（可选 SpotBugs / Checkstyle） | 无高危问题，规则写入构建 |
+
+P2 进展（2026-11-21）：
+
+- F1 已完成：新增 `spring-boot-jpa-plus-benchmarks` JMH 模块，覆盖过滤链组装、Specification 查询、流式查询与批量 upsert；基线数据与复现命令写入 `docs/core/benchmark.md` 与 `docs/en/core/benchmark.md`。
+- Q2 已完成：根 POM 在 `verify` 阶段接入 SpotBugs，`effort=Max`、`threshold=High`，仅阻断高优先级问题；全量模块检查结果为零高危。
+
+### 五、文档（P2）
+
+| 编号 | 任务 | 验收标准 |
+| --- | --- | --- |
+| D1 | 迁移指南纳入站点 | 中英文页面可访问，侧边栏已注册 |
+| D2 | FAQ 与常见问题 | 覆盖过滤链顺序、事务边界、跳过过滤等高频问题 |
+| D3 | 版本页 / README / CHANGELOG 一致性检查 | 三处版本与能力描述一致 |
+
+### 0.8 完成定义（DoD）
+
+- 上述 P0 / P1 全部完成，P2 至少完成 F1 与 Q1。
+- 全量构建、文档构建、兼容矩阵全部通过。
+- `0.8.0` 发布到 Maven Central，发布说明与迁移指南同时上线。
+
+## P3（0.9）能力主线
+
+P3 按「查询表达力 → 流式处理 → 上下文一致性」推进，同时收尾 P2 未完成的质量项。功能准入遵循 [FEATURE_SCOPE.md](FEATURE_SCOPE.md)。
+
+### 一、能力主线
+
+| 编号 | 任务 | 关键设计 | 验收标准 |
+| --- | --- | --- | --- |
+| K1 | 游标（keyset）分页 | 新增 `KeysetPageParams` / `KeysetPage`，基于 Criteria 生成 `WHERE (sortKey, id) > (?, ?)`；排序键非空，并以唯一列作为 tiebreaker | 单键与复合键翻页无重复、无遗漏；同数据下与 offset 分页结果一致；H2 与 MySQL 用例通过 |
+| K2 | 流式分批消费 | 在 Spec / HQL / SQL 执行器上增加 `forEachBatch(int, Consumer<List<T>>)`；回调内按批 `flush` / `clear`，不隐式提交事务 | 批次边界正确；十万行导出时一级缓存不随总量增长；异常与提前退出均能关闭流 |
+| K3 | 跨线程上下文传播 | 新增 `JpaPlusContext` 快照（作用域、两类 ignore 深度、数据源路由栈）与 `TaskDecorator`；自动配置条件装配、可关闭 | 异步任务内过滤链结果与提交线程一致；任务结束 ThreadLocal 全部清理；嵌套 ignore 深度正确恢复 |
+
+K3 边界：库只传播**作用域与过滤开关**；租户值本身仍由 `TenantProvider` 决定，需使用方保证线程安全或自行传播请求上下文。
+
+P3 进展（2026-11-22）：
+
+- K1 已完成：新增 `KeysetPageParams`、`KeysetCursor`、`KeysetPage` 与 `JpaPlusSpecExecutor#keyset(...)`，自动追加主键 tiebreaker，禁止忽略大小写与显式空值排序，复合主键直接拒绝；H2 集成用例覆盖单键 ASC/DESC、复合键混合方向、排序值重复时跨页推进以及与 offset 分页结果一致。core 行覆盖率由 70.83% 提升至 72.28%。
+- K2 已完成：Spec / HQL / SQL 执行器新增 `forEachBatch(...)`，按批聚合流式结果并在每批回调后执行 `flush` / `clear`，不提交事务；回调异常或提前退出时通过 try-with-resources 关闭流。单元测试覆盖整除与余数批次、空结果、异常关闭与参数校验；H2 集成用例覆盖三个执行器、十万行导出时持久化上下文保持有界，并断言上一批实体已脱离上下文。
+- K3 已完成：新增 `JpaPlusContext` 快照（作用域、数据权限与租户过滤跳过深度、数据源路由栈）与 `JpaPlusContextTaskDecorator`；`run` / `call` 在 `finally` 中恢复执行线程原状态，支持嵌套与异常退出。自动配置按 `neopen.jpa.context-propagation.enabled`（默认开启）注册 `TaskDecorator`，已有自定义 Bean 时不覆盖。单元测试覆盖捕获/恢复、降深、跨线程、并发隔离与装饰器提交时捕获；自动配置测试覆盖默认注册、关闭与自定义优先。新增公开类型已登记 `API-REVIEW.md`。
+- F2 已完成：新增 `MetricsOverheadBenchmark`，在同一 H2 数据集上对比开启 `neopen.jpa.metrics` 前后的单语句 JDBC、JPA 计数与 100 实体分页查询耗时，并单独度量路由/慢 SQL 计数器成本；关闭时自动配置不注册任何 Bean，开销为零。基准数据与「日志仅按注解与阈值触发」的结论写入中英文性能文档。
+- D2 已完成：新增中英文 FAQ 页面，覆盖过滤链顺序、事务边界、跳过过滤、异步传播与流式关闭，并补充逻辑删除与租户上下文两个高频问题；侧边栏已注册。
+- D3 已完成：README（中英文）、`docs/version.md`（中英文）与 `CHANGELOG.md` 统一到 0.8.0 口径，补齐游标分页、流式分批、上下文传播与质量项；CHANGELOG 新增 0.8.0 段落，并将未发布的 0.5.0 更正为开发中。
+
+### 二、P2 收尾项（并入 P3）
+
+| 编号 | 任务 | 验收标准 |
+| --- | --- | --- |
+| Q1 | JaCoCo 覆盖率门槛 | 已接入 `verify`：core 行覆盖率门槛 70%（基线 70.83%），autoconfigure 72%（基线 73.11%） |
+| F2 | 指标与日志开销评估 | 关闭时零开销；用 JMH 对比开启前后的过滤链与查询开销，数据写入性能文档 |
+| D2 | FAQ | 覆盖过滤链顺序、事务边界、跳过过滤、异步传播、流式关闭 |
+| D3 | 版本一致性 | README、`docs/version.md`、`CHANGELOG.md` 三处版本与能力描述一致 |
+
+覆盖率基线（0.8.0-SNAPSHOT，JDK 17）：core 70.83%（2623/3703 行）、autoconfigure 73.11%（397/543 行）；门槛按基线留出约 1 个百分点的回退空间。
+
+### 三、执行顺序
+
+1. Q1 先接入，形成持续门槛（低风险，不影响功能开发）。
+2. K1 → K2 → K3，每完成一项补齐单测、集成用例与中英文文档。
+3. F2 在 K3 后执行，复用指标开关与基准模块。
+4. D2 / D3 收尾，随后全量构建与兼容矩阵回归。
+
+### 四、API 与兼容约束
+
+- K1、K3 会新增公开类型，需先登记到 `API-REVIEW.md`，0.9 发布后冻结。
+- K2 只新增方法，不改变现有 `stream(...)` 的返回类型与语义。
+- 0.9 不引入破坏性变更；确需调整的推迟到 1.0 前的最后一个 SNAPSHOT。
+
+### 五、P3 完成定义（DoD）
+
+- K1 / K2 / K3 全部完成，Q1 / F2 / D2 / D3 收尾。
+- H2 与 MySQL 集成用例覆盖三项能力；基准数据写入中英文性能文档。
+- `mvn verify`（含 SpotBugs、JaCoCo 门槛）与文档构建全绿。
+- 视反馈决定是否发布 `0.9.0`；不发布则并入 1.0。
+
+### 六、风险
+
+| 风险 | 应对 |
+| --- | --- |
+| 复合游标排序不稳定导致漏行或重复 | 强制唯一 tiebreaker，禁止空值排序列，用例覆盖边界 |
+| 分批 `clear` 影响业务事务内的实体状态 | 仅在回调作用域内 `clear`，文档明确事务与缓存语义 |
+| 上下文传播遗漏新的 ThreadLocal | 统一收敛到 `JpaPlusContext`，新增上下文必须登记 |
+| 线程池复用导致上下文泄漏 | `finally` 恢复快照，补充并发测试 |
+
+## 1.0 进入条件
+
+1. `0.8` 发布后经过一个完整使用周期，没有必须破坏性修改的反馈。
+2. 公开 API 冻结清单完成评审并归档。
+3. 弃用项使用 `@Deprecated` 标注，并给出移除版本与替代方案。
+4. 兼容矩阵（JDK / Spring Boot / Hibernate / 数据库）自动化执行。
+5. 中英文文档、示例工程、迁移指南与 FAQ 完整且可运行。
+6. 发布、文档、兼容性验证全部由 CI 自动完成。
+
+满足以上条件后，0.9 作为最后一个 SNAPSHOT（可选），随后发布 1.0.0 并启用语义化版本承诺。
+
+## 明确不做（0.8 范围外）
+
+功能边界与准入门槛以 [FEATURE_SCOPE.md](FEATURE_SCOPE.md) 为准，下列条目为其中一部分：
+
+- 新增业务型能力（如审计查询 API、数据脱敏扩展、多数据源事务编排）。
+- 重构包结构或重命名既有公开类。
+- 支持 JDK 11 及以下、Spring Boot 2.x。
+- 替换现有执行器与过滤链设计。
+
+## 风险
+
+| 风险 | 应对 |
+| --- | --- |
+| 0.5–0.7 能力首次发布暴露设计问题 | 0.8 保留破坏性调整窗口，问题集中在 0.9 处理 |
+| 兼容矩阵成本高 | 先覆盖 Spring Boot 3.2 / 3.5 两端，中间版本按需补充 |
+| 发布链路（签名 / 凭证）失败 | R2 演练前置，密钥与口令在 CI Secrets 中校验 |
+| 文档与实现不同步 | D3 作为发布前强制检查项 |

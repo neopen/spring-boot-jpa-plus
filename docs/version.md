@@ -24,7 +24,7 @@
 
 ## 兼容性基线
 
-| 项 | 0.4.0 | 0.5.0 / 0.6.0 / 0.7.0 |
+| 项 | 0.4.0 | 0.5.0 / 0.6.0 / 0.7.0 / 0.8.0 |
 | --- | --- | --- |
 | JDK | 17+ | 17+ |
 | Spring Boot | 3.x | 3.x |
@@ -35,6 +35,32 @@
 | 坐标 | `io.github.neopen:*` | 与 0.4.0 相同 |
 
 `starter` 只传递 `core`、`convert`、`autoconfigure`；`extension` 需要单独引入，各版本保持一致。
+
+## 0.8.0（开发中）
+
+0.8.0 在 0.7.0 基础上补齐查询分页、流式消费与上下文一致性，并完成发布前的质量收尾，模块结构与 Maven 坐标保持不变。
+
+### 新增：分页与流式
+
+| 能力 | 入口 | 说明 |
+| --- | --- | --- |
+| 游标分页 | `KeysetPageParams`、`KeysetCursor`、`KeysetPage`、`JpaPlusSpecExecutor#keyset` | 基于 `(排序键, 主键)` 的 keyset 查询，自动追加主键 tiebreaker，禁止忽略大小写与空值排序列 |
+| 流式分批 | `JpaPlusSpecExecutor#forEachBatch`、`JpaPlusHqlExecutor#forEachBatch`、`JpaPlusSqlExecutor#forEachBatch` | 按批聚合流式结果并在每批回调后 `flush` / `clear`，异常或提前退出时关闭流 |
+
+### 新增：上下文传播
+
+| 能力 | 入口 | 说明 |
+| --- | --- | --- |
+| 上下文快照 | `JpaPlusContext` | 作用域、数据权限与租户过滤跳过深度、数据源路由栈 |
+| 任务装饰器 | `JpaPlusContextTaskDecorator` | 提交时捕获、结束时恢复，支持嵌套与异常退出 |
+| 配置开关 | `neopen.jpa.context-propagation.enabled` | 默认开启；容器已有自定义 `TaskDecorator` 时不覆盖 |
+
+### 质量与文档
+
+- 覆盖率门槛接入 `verify`：core 行覆盖率不低于 70%，autoconfigure 不低于 72%。
+- 新增 `MetricsOverheadBenchmark`，中英文性能文档补充指标与日志开销数据。
+- 新增中英文 FAQ，覆盖过滤链顺序、事务边界、跳过过滤、异步传播与流式关闭。
+- 新增公开类型已登记 `API-REVIEW.md`。
 
 ## 0.7.0
 

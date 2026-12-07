@@ -51,6 +51,14 @@ export default defineConfig({
                                 link: '/en/guide/modules'
                             },
                             {
+                                text: 'FAQ',
+                                link: '/en/faq'
+                            },
+                            {
+                                text: 'Migrating 0.4 → 0.8',
+                                link: '/en/guide/migration-0.4-to-0.8'
+                            },
+                            {
                                 text: 'Releases',
                                 link: '/en/version'
                             }
@@ -78,6 +86,10 @@ export default defineConfig({
                             },
                             { text: 'Safe Sorting', link: '/en/core/sorting' },
                             {
+                                text: 'Keyset Pagination',
+                                link: '/en/core/keyset-pagination'
+                            },
+                            {
                                 text: 'Logical Deletion',
                                 link: '/en/core/logic-delete'
                             },
@@ -98,12 +110,20 @@ export default defineConfig({
                                 text: 'Skipping Filters',
                                 link: '/en/core/filter-ignore'
                             },
+                            {
+                                text: 'Context Propagation',
+                                link: '/en/core/context-propagation'
+                            },
                             { text: 'Batch Operations', link: '/en/core/batch' },
                             {
                                 text: 'Dynamic Data Sources',
                                 link: '/en/core/datasource'
                             },
                             { text: 'Metrics', link: '/en/core/metrics' },
+                            {
+                                text: 'Performance Baseline',
+                                link: '/en/core/benchmark'
+                            },
                             { text: 'PostgreSQL JSONB', link: '/en/core/jsonb' },
                             { text: 'DTO Projection', link: '/en/core/projection' },
                             {
@@ -237,6 +257,8 @@ export default defineConfig({
                 items: [
                     { text: '快速开始', link: '/guide/getting-started' },
                     { text: '模块与依赖', link: '/guide/modules' },
+                    { text: '常见问题', link: '/faq' },
+                    { text: '从 0.4 迁移到 0.8', link: '/guide/migration-0.4-to-0.8' },
                     { text: '版本发布', link: '/version' }
                 ]
             },
@@ -249,15 +271,18 @@ export default defineConfig({
                     { text: 'Specification 执行器', link: '/core/executor' },
                     { text: '注解式查询条件', link: '/core/conditions' },
                     { text: '安全排序', link: '/core/sorting' },
+                    { text: '游标分页', link: '/core/keyset-pagination' },
                     { text: '逻辑删除', link: '/core/logic-delete' },
                     { text: '审计字段', link: '/core/auditing' },
                     { text: '变更历史', link: '/core/audit-trail' },
                     { text: '多租户', link: '/core/tenant' },
                     { text: '行级数据权限', link: '/core/data-permission' },
                     { text: '过滤跳过', link: '/core/filter-ignore' },
+                    { text: '跨线程上下文传播', link: '/core/context-propagation' },
                     { text: '批量操作', link: '/core/batch' },
                     { text: '动态数据源', link: '/core/datasource' },
                     { text: '指标监控', link: '/core/metrics' },
+                    { text: '性能基线', link: '/core/benchmark' },
                     { text: 'PostgreSQL JSONB', link: '/core/jsonb' },
                     { text: 'DTO 投影', link: '/core/projection' },
                     { text: '枚举值转换', link: '/core/enum-convert' },

@@ -24,7 +24,7 @@
 
 ## Compatibility baseline
 
-| Item | 0.4.0 | 0.5.0 / 0.6.0 / 0.7.0 |
+| Item | 0.4.0 | 0.5.0 / 0.6.0 / 0.7.0 / 0.8.0 |
 | --- | --- | --- |
 | JDK | 17+ | 17+ |
 | Spring Boot | 3.x | 3.x |
@@ -35,6 +35,32 @@
 | Coordinates | `io.github.neopen:*` | Same as 0.4.0 |
 
 `starter` only brings in `core`, `convert` and `autoconfigure`; `extension` has to be added separately in every version.
+
+## 0.8.0 (in development)
+
+0.8.0 adds pagination, streaming consumption and context consistency on top of 0.7.0, and completes the pre-release quality work. Module structure and Maven coordinates stay unchanged.
+
+### New: pagination and streaming
+
+| Capability | Entry point | Description |
+| --- | --- | --- |
+| Cursor pagination | `KeysetPageParams`, `KeysetCursor`, `KeysetPage`, `JpaPlusSpecExecutor#keyset` | Keyset query on `(sort key, primary key)` with an automatic unique tiebreaker; case-insensitive and nullable sort columns are rejected |
+| Streaming batches | `JpaPlusSpecExecutor#forEachBatch`, `JpaPlusHqlExecutor#forEachBatch`, `JpaPlusSqlExecutor#forEachBatch` | Aggregates streamed rows into batches, runs `flush` / `clear` after each callback and closes the stream on failure or early exit |
+
+### New: context propagation
+
+| Capability | Entry point | Description |
+| --- | --- | --- |
+| Context snapshot | `JpaPlusContext` | Scope, data-permission and tenant ignore depths, and the data-source routing stack |
+| Task decorator | `JpaPlusContextTaskDecorator` | Captures on submit and restores on completion, supporting nesting and exceptional exits |
+| Property switch | `neopen.jpa.context-propagation.enabled` | Enabled by default; an existing custom `TaskDecorator` is never overridden |
+
+### Quality and documentation
+
+- Coverage gates in `verify`: core line coverage at least 70%, autoconfigure at least 72%.
+- New `MetricsOverheadBenchmark`; both performance pages now include metrics and logging overhead data.
+- New FAQ pages in Chinese and English covering filter order, transaction boundaries, skipping filters, async propagation and stream closing.
+- New public types are registered in `API-REVIEW.md`.
 
 ## 0.7.0
 

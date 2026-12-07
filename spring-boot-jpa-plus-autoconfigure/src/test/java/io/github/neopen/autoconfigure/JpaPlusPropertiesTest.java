@@ -46,6 +46,45 @@ class JpaPlusPropertiesTest {
         assertThat(properties.getEncryption().getActiveKeyId()).isNull();
         assertThat(properties.getSlowSql().isEnabled()).isFalse();
         assertThat(properties.getSlowSql().getThresholdMs()).isEqualTo(1000L);
+        assertThat(properties.getContextPropagation().isEnabled()).isTrue();
+    }
+
+    /**
+     * 验证上下文传播开关可关闭与重置。
+     */
+    @Test
+    void shouldToggleContextPropagation() {
+        JpaPlusProperties properties = new JpaPlusProperties();
+
+        properties.getContextPropagation().setEnabled(false);
+
+        assertThat(properties.getContextPropagation().isEnabled()).isFalse();
+
+        properties.setContextPropagation(
+                new JpaPlusProperties.ContextPropagation()
+        );
+
+        assertThat(properties.getContextPropagation().isEnabled()).isTrue();
+    }
+
+    /**
+     * 验证审计时区必须非空且合法。
+     */
+    @Test
+    void shouldRejectInvalidAuditZone() {
+        JpaPlusProperties properties = new JpaPlusProperties();
+
+        assertThatThrownBy(() -> properties.getAudit().setZone(" "))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("must not be blank");
+
+        assertThatThrownBy(() -> properties.getAudit().setZone("Mars/Olympus"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("not a valid zone id");
+
+        properties.getAudit().setZone("Asia/Shanghai");
+
+        assertThat(properties.getAudit().getZone()).isEqualTo("Asia/Shanghai");
     }
 
     /**
@@ -75,5 +114,31 @@ class JpaPlusPropertiesTest {
         assertThatThrownBy(() -> properties.setBatchSize(0))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("batch-size must be greater than zero");
+    }
+
+    /**
+     * 验证数据源逻辑名称不能为空白。
+     */
+    @Test
+    void shouldRejectBlankDatasourceTarget() {
+        JpaPlusProperties properties = new JpaPlusProperties();
+
+        assertThatThrownBy(() -> properties.getDatasource().setPrimary(" "))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("neopen.jpa.datasource.primary");
+
+        assertThatThrownBy(() -> properties.getDatasource().setReadTarget(""))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("neopen.jpa.datasource.read-target");
+
+        assertThatThrownBy(
+                () -> properties.getDatasource().setWriteTarget(null)
+        )
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("neopen.jpa.datasource.write-target");
+
+        properties.getDatasource().setPrimary("main");
+
+        assertThat(properties.getDatasource().getPrimary()).isEqualTo("main");
     }
 }

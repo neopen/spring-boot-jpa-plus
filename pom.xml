@@ -8,7 +8,7 @@
 
     <groupId>io.github.neopen</groupId>
     <artifactId>spring-boot-jpa-plus</artifactId>
-    <version>0.7.0</version>
+    <version>0.8.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>Spring Boot JPA Plus</name>
@@ -26,7 +26,6 @@
         </license>
     </licenses>
 
-
     <developers>
         <developer>
             <id>neopen</id>
@@ -40,7 +39,7 @@
             scm:git:https://github.com/neopen/spring-boot-jpa-plus.git
         </connection>
         <developerConnection>
-            scm:git:ssh://[email protected]/neopen/spring-boot-jpa-plus.git
+            scm:git:ssh://git@github.com/neopen/spring-boot-jpa-plus.git
         </developerConnection>
         <url>https://github.com/neopen/spring-boot-jpa-plus</url>
     </scm>
@@ -65,7 +64,9 @@
         <lombok.version>1.18.42</lombok.version>
         <hutool.version>5.8.41</hutool.version>
         <fastjson2.version>2.0.53</fastjson2.version>
+        <jacoco.version>0.8.12</jacoco.version>
     </properties>
+
 
     <modules>
         <!--        核心模块-->
@@ -76,6 +77,9 @@
 
         <!-- 扩展模块 -->
         <module>spring-boot-jpa-plus-extension</module>
+
+        <!-- 基准测试（不发布） -->
+        <module>spring-boot-jpa-plus-benchmarks</module>
 
         <!-- 示例项目 -->
 <!--        <module>examples/spring-boot-jpa-plus-demo</module>-->
@@ -237,6 +241,13 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>3.2.5</version>
+                </plugin>
+
+                <!-- 覆盖率采集与门槛校验 -->
+                <plugin>
+                    <groupId>org.jacoco</groupId>
+                    <artifactId>jacoco-maven-plugin</artifactId>
+                    <version>${jacoco.version}</version>
                 </plugin>
             </plugins>
         </pluginManagement>

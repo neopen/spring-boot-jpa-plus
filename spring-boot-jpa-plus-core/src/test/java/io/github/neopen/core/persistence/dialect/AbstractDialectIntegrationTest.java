@@ -97,7 +97,10 @@ abstract class AbstractDialectIntegrationTest {
     }
 
     /**
-     * 重建测试数据，覆盖部门越权、逻辑删除、跨租户和正常数据。
+     * 重建测试数据。
+     *
+     * <p>覆盖五种被过滤的组合：部门越权、逻辑删除、跨租户，
+     * 以及两条正常可见的数据。</p>
      */
     @BeforeEach
     void seed() {
@@ -117,7 +120,9 @@ abstract class AbstractDialectIntegrationTest {
                     "tenant-b",
                     1L,
                     "ACTIVE",
-                    false
+                    "payload",
+                    false,
+                    null
             ));
             entityManager.persist(document("doc-6", 2L, "CLOSED", false));
 
@@ -126,7 +131,7 @@ abstract class AbstractDialectIntegrationTest {
     }
 
     /**
-     * 验证三种过滤条件在真实方言下按 AND 组合。
+     * 验证逻辑删除、租户与数据权限过滤在真实方言下的组合结果。
      */
     @Test
     void shouldApplyLogicDeleteTenantAndDataScopeFilters() {
@@ -179,26 +184,64 @@ abstract class AbstractDialectIntegrationTest {
     }
 
     /**
-     * 验证 HQL 流式查询在真实方言下返回完整结果。
+     * 验证 HQL 流式分批消费在真实方言下的批次边界。
      */
     @Test
-    void shouldStreamHqlResults() {
+    void shouldConsumeHqlResultsInBatches() {
+        List<Integer> sizes = new ArrayList<>();
+
         try (EntityManager entityManager =
                      entityManagerFactory.createEntityManager()) {
             entityManager.getTransaction().begin();
 
-            try (Stream<DialectDocument> stream = new JpaPlusHqlExecutor(
-                    entityManager
-            ).stream(
+            new JpaPlusHqlExecutor(entityManager).forEachBatch(
                     "select d from DialectDocument d order by d.id",
                     null,
-                    DialectDocument.class
-            )) {
-                assertThat(stream.map(DialectDocument::getDocNo).toList())
-                        .hasSize(6);
-            }
+                    DialectDocument.class,
+                    4,
+                    batch -> sizes.add(batch.size())
+            );
 
             entityManager.getTransaction().commit();
+        }
+
+        assertThat(sizes).containsExactly(4, 2);
+    }
+
+    /**
+     * 验证 JSON 字段写入后可按原结构读回。
+     */
+    @Test
+    void shouldRoundTripJsonAttributes() {
+        try (EntityManager entityManager =
+                     entityManagerFactory.createEntityManager()) {
+            entityManager.getTransaction().begin();
+            entityManager.persist(new DialectDocument(
+                    "json-1",
+                    TENANT,
+                    1L,
+                    "ACTIVE",
+                    "payload",
+                    false,
+                    Map.of("color", "red", "size", 3)
+            ));
+            entityManager.getTransaction().commit();
+        }
+
+        try (EntityManager entityManager =
+                     entityManagerFactory.createEntityManager()) {
+            DialectDocument loaded = entityManager.createQuery(
+                            "select d from DialectDocument d"
+                                    + " where d.docNo = :docNo",
+                            DialectDocument.class
+                    )
+                    .setParameter("docNo", "json-1")
+                    .getSingleResult();
+
+            assertThat(loaded.getAttributes())
+                    .containsExactlyInAnyOrderEntriesOf(
+                            Map.of("color", "red", "size", 3)
+                    );
         }
     }
 
@@ -222,7 +265,9 @@ abstract class AbstractDialectIntegrationTest {
                 TENANT,
                 deptId,
                 status,
-                deleted
+                "payload",
+                deleted,
+                null
         );
     }
 

@@ -17,6 +17,8 @@ package io.github.neopen.autoconfigure;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.time.DateTimeException;
+import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -191,6 +193,17 @@ public class JpaPlusProperties {
      * </p>
      */
     private Datasource datasource = new Datasource();
+
+    /**
+     * 跨线程上下文传播配置。
+     *
+     * <p>
+     * 默认值：启用。注册 {@code JpaPlusContextTaskDecorator} Bean，
+     * 供线程池手动装配；不会自动修改已有线程池。
+     * </p>
+     */
+    private ContextPropagation contextPropagation =
+            new ContextPropagation();
 
     /**
      * 按数据源作用域配置的开关。
@@ -415,6 +428,26 @@ public class JpaPlusProperties {
      */
     public void setDatasource(Datasource datasource) {
         this.datasource = datasource;
+    }
+
+    /**
+     * 获取跨线程上下文传播配置。
+     *
+     * @return 上下文传播配置
+     */
+    public ContextPropagation getContextPropagation() {
+        return contextPropagation;
+    }
+
+    /**
+     * 设置跨线程上下文传播配置。
+     *
+     * @param contextPropagation 上下文传播配置
+     */
+    public void setContextPropagation(
+            ContextPropagation contextPropagation
+    ) {
+        this.contextPropagation = contextPropagation;
     }
 
     /**
@@ -1017,8 +1050,22 @@ public class JpaPlusProperties {
          * 设置审计时区。
          *
          * @param zone 时区编号，例如 {@code Asia/Shanghai}
+         * @throws IllegalArgumentException 时区为空或不是合法的时区编号
          */
         public void setZone(String zone) {
+            if (zone == null || zone.isBlank()) {
+                throw new IllegalArgumentException(
+                        "neopen.jpa.audit.zone must not be blank"
+                );
+            }
+            try {
+                ZoneId.of(zone);
+            } catch (DateTimeException ex) {
+                throw new IllegalArgumentException(
+                        "neopen.jpa.audit.zone is not a valid zone id: " + zone,
+                        ex
+                );
+            }
             this.zone = zone;
         }
 
@@ -1215,10 +1262,14 @@ public class JpaPlusProperties {
         /**
          * 设置默认数据源逻辑名称。
          *
-         * @param primary 默认数据源逻辑名称
+         * @param primary 默认数据源逻辑名称，不能为空白
+         * @throws IllegalArgumentException 名称为空或空白时抛出
          */
         public void setPrimary(String primary) {
-            this.primary = primary;
+            this.primary = requireText(
+                    primary,
+                    "neopen.jpa.datasource.primary"
+            );
         }
 
         /**
@@ -1233,10 +1284,14 @@ public class JpaPlusProperties {
         /**
          * 设置只读数据源逻辑名称。
          *
-         * @param readTarget 只读数据源逻辑名称
+         * @param readTarget 只读数据源逻辑名称，不能为空白
+         * @throws IllegalArgumentException 名称为空或空白时抛出
          */
         public void setReadTarget(String readTarget) {
-            this.readTarget = readTarget;
+            this.readTarget = requireText(
+                    readTarget,
+                    "neopen.jpa.datasource.read-target"
+            );
         }
 
         /**
@@ -1251,10 +1306,14 @@ public class JpaPlusProperties {
         /**
          * 设置读写数据源逻辑名称。
          *
-         * @param writeTarget 读写数据源逻辑名称
+         * @param writeTarget 读写数据源逻辑名称，不能为空白
+         * @throws IllegalArgumentException 名称为空或空白时抛出
          */
         public void setWriteTarget(String writeTarget) {
-            this.writeTarget = writeTarget;
+            this.writeTarget = requireText(
+                    writeTarget,
+                    "neopen.jpa.datasource.write-target"
+            );
         }
 
         /**
@@ -1610,5 +1669,66 @@ public class JpaPlusProperties {
         public void setTrailEnabled(Boolean trailEnabled) {
             this.trailEnabled = trailEnabled;
         }
+    }
+
+    /**
+     * 跨线程上下文传播配置。
+     *
+     * <p>
+     * 启用后注册 {@code JpaPlusContextTaskDecorator}，把提交线程的
+     * 作用域、过滤跳过深度与数据源路由栈传播到线程池任务；已有线程池
+     * 需要自行设置该装饰器。
+     * </p>
+     */
+    public static class ContextPropagation {
+
+        /**
+         * 创建默认上下文传播配置。
+         */
+        public ContextPropagation() {
+        }
+
+        /**
+         * 是否注册上下文传播装饰器。
+         *
+         * <p>
+         * 默认值：true。
+         * </p>
+         */
+        private boolean enabled = true;
+
+        /**
+         * 获取是否注册上下文传播装饰器。
+         *
+         * @return 注册时返回 {@code true}
+         */
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        /**
+         * 设置是否注册上下文传播装饰器。
+         *
+         * @param enabled 是否注册
+         */
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+    }
+
+    /**
+     * 校验配置文本非空白。
+     *
+     * @param value 配置值
+     * @param key   配置键，用于错误信息
+     * @return 原配置值
+     * @throws IllegalArgumentException 值为 {@code null} 或空白时抛出
+     */
+    private static String requireText(String value, String key) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(key + " must not be blank");
+        }
+
+        return value;
     }
 }
