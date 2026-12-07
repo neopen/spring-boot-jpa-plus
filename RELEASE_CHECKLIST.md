@@ -28,7 +28,7 @@
 - [x] 校验 `scm.developerConnection` 为合法格式：`scm:git:ssh://git@github.com/neopen/spring-boot-jpa-plus.git`（原为占位符，已修正）
 - [x] 无 SNAPSHOT 依赖（本项目与三方依赖均为正式版本）
 - [x] `micrometer-core` 保持 `optional`，未引入时自动配置不加载
-- [x] `examples/spring-boot-jpa-plus-demo` 不参与发布：`maven.deploy.skip` + `skipPublishing` 已配置
+- [x] `examples/spring-boot-jpa-plus-demo` 与 `spring-boot-jpa-plus-benchmarks` 不参与发布：`maven.deploy.skip` + `skipPublishing` 已配置
 
 ## 四、签名与凭证
 

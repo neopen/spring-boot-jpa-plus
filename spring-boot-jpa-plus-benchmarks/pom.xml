@@ -21,6 +21,7 @@
 
         <!-- 基准测试模块只用于本地与 CI 度量，不参与发布 -->
         <maven.deploy.skip>true</maven.deploy.skip>
+        <skipPublishing>true</skipPublishing>
         <maven.source.skip>true</maven.source.skip>
         <maven.javadoc.skip>true</maven.javadoc.skip>
         <gpg.skip>true</gpg.skip>
