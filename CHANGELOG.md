@@ -9,7 +9,7 @@
 
 
 
-## 0.7.0 (开发中)
+## 0.7.0 (2026-12-07)
 
 0.7.0 在 0.6.0 的数据隔离与可观测能力上继续补齐**过滤控制、查询效率与运维可观测性**，模块结构与 Maven 坐标保持不变。
 
@@ -19,7 +19,7 @@
 <dependency>
     <groupId>io.github.neopen</groupId>
     <artifactId>spring-boot-jpa-plus-starter</artifactId>
-    <version>0.7.0-SNAPSHOT</version>
+    <version>0.7.0</version>
 </dependency>
 ```
 
@@ -81,7 +81,23 @@
 - 过滤跳过默认不生效，未使用注解或跳过方法的项目行为不变。
 - `DataRule` 改为 `record(field, values, logic)`，原有两参构造器与 `DataRule.of(...)` 保持兼容，默认 `AND`。
 - `upsertAll` 不再在每个批次后 `clear()`，传入实体在方法返回后均为游离状态。
-- 版本号调整为 `0.7.0-SNAPSHOT`，模块结构与 Maven 坐标保持不变。
+- 版本号调整为 `0.7.0`，模块结构与 Maven 坐标保持不变。
+
+### 已知限制
+
+- 租户与数据权限跳过只影响 Specification / Criteria 过滤链，HQL、原生 SQL 仍需显式处理条件。
+- `DataRule` 的 `AND` / `OR` 按规则声明顺序从左到右累积，不支持括号分组；复杂条件请使用 `Specification`。
+- 关联路径必须与实体映射一致，执行器不会自动 `fetch` 关联实体。
+- 流式查询必须在事务内消费并关闭流；`upsertAll` 会一次性查询全部业务键，超大批量建议自行分片调用。
+- 异步审计队列满时丢弃新记录，不提供持久化重试；指标仅包含路由与慢 SQL 计数，不提供耗时分布。
+
+### 文档与验证
+
+- 新增过滤跳过、流式查询、JDBC 批量、指标监控、异步审计文档及中英文配置/API 索引。
+- 新增通用 PostgreSQL JSONB 映射示例，不包含专用 JSON 类型或查询 API。
+- 主工程 360 个测试全部通过，示例工程 47 个测试全部通过。
+- MySQL 8.4、PostgreSQL 16、H2 各方言 4 个场景全部通过。
+- 已验证 JDK 17/21，以及 Spring Boot 3.2.12、3.3.5、3.4.13、3.5.0。
 
 ------
 
