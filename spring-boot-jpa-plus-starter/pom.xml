@@ -9,12 +9,12 @@
 	<parent>
 		<groupId>io.github.neopen</groupId>
 		<artifactId>spring-boot-jpa-plus</artifactId>
-		<version>0.8.0-SNAPSHOT</version>
+		<version>0.8.0</version>
 	</parent>
 
 	<artifactId>spring-boot-jpa-plus-starter</artifactId>
-	<!-- 本模块只聚合依赖、不含代码，使用 pom 打包避免空 jar 与缺失的 javadoc -->
-	<packaging>pom</packaging>
+	<!-- 本模块只聚合依赖、不含代码；保持 jar 打包，确保可直接作为普通依赖引入 -->
+	<packaging>jar</packaging>
 
 	<name>Spring Boot JPA Plus Starter</name>
 
