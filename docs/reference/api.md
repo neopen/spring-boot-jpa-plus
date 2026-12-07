@@ -39,6 +39,8 @@
 | `io.github.neopen.core.persistence.datascope.DataRule` / `DataPermissionProvider` / `DataScopes` | 行级数据权限规则、提供者、过滤与代码级跳过 |
 | `io.github.neopen.core.persistence.datascope.IgnoreDataScope` | 方法或类级别临时跳过数据权限过滤 |
 | `io.github.neopen.core.persistence.datasource.DataSource` / `DataSourceContext` | 数据源切换注解与线程上下文 |
+| `io.github.neopen.core.persistence.page.KeysetPageParams` / `KeysetCursor` / `KeysetPage` | 游标分页参数、游标与结果 |
+| `io.github.neopen.core.context.JpaPlusContext` / `JpaPlusContextTaskDecorator` | 上下文快照与跨线程任务装饰器 |
 | `io.github.neopen.core.persistence.mapping.ResultMapper` | 结果到 DTO 的映射器 |
 | `io.github.neopen.core.persistence.hql.HqlWrapper` | HQL 链式构建器 |
 | `io.github.neopen.core.persistence.hql.HqlOperator` / `StandardHqlOperator` | HQL 自定义运算符接口与内置实现 |

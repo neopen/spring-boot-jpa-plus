@@ -34,6 +34,7 @@
 | `neopen.jpa.jdbc-batch.order-updates` | `boolean` | `true` | 是否按实体类型排序 UPDATE |
 | `neopen.jpa.metrics.enabled` | `boolean` | `false` | 是否采集数据源路由与慢 SQL 指标，需要类路径存在 Micrometer |
 | `neopen.jpa.metrics.slow-threshold-ms` | `long` | `1000` | 慢 SQL 指标阈值，单位毫秒，必须大于 0 |
+| `neopen.jpa.context-propagation.enabled` | `boolean` | `true` | 是否注册跨线程上下文传播装饰器；容器已有自定义 `TaskDecorator` 时不注册，见 [跨线程上下文传播](/core/context-propagation) |
 | `neopen.jpa.convert.date-validation.enabled` | `boolean` | `true` | 是否注册日期字符串校验切面；由自动配置条件直接读取，convert 模块不存在时自动跳过 |
 | `neopen.jpa.scopes.<name>` | `object` | 空 | 按数据源作用域覆盖上述开关，见下文「多数据源作用域隔离」 |
 
@@ -95,6 +96,8 @@ neopen:
     metrics:
       enabled: false
       slow-threshold-ms: 1000
+    context-propagation:
+      enabled: true
     convert:
       date-validation:
         enabled: true
@@ -125,6 +128,7 @@ neopen:
 | `slow-sql.enabled` / `slow-sql.threshold-ms` | 注册 `SlowSqlHibernateCustomizer`，写入 Hibernate 慢查询阈值 |
 | `jdbc-batch.*` | 注册 `JdbcBatchHibernateCustomizer`，写入 Hibernate JDBC 批量参数 |
 | `metrics.enabled` / `metrics.slow-threshold-ms` | 注册 `JpaPlusMetrics` 并用 `SlowSqlMetricsDataSource` 包装数据源，需要 Micrometer |
+| `context-propagation.enabled` | 注册 `JpaPlusContextTaskDecorator`；容器已有自定义 `TaskDecorator` 时不注册 |
 | `convert.date-validation.enabled` | 注册 `DateStrAspect`（convert 模块存在时） |
 
 这些值在应用启动时写入静态开关，因此同一 JVM 内的所有使用方共享。运行期也可以通过对应工具类的 setter 调整。

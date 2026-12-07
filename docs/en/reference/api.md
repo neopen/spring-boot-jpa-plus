@@ -39,6 +39,8 @@ User-facing entry classes are listed by module. For complete signatures and para
 | `io.github.neopen.core.persistence.datascope.DataRule` / `DataPermissionProvider` / `DataScopes` | Row-level rules, provider, filtering and code-level skipping |
 | `io.github.neopen.core.persistence.datascope.IgnoreDataScope` | Skips data-permission filtering temporarily at method or class level |
 | `io.github.neopen.core.persistence.datasource.DataSource` / `DataSourceContext` | Datasource switching annotation and thread context |
+| `io.github.neopen.core.persistence.page.KeysetPageParams` / `KeysetCursor` / `KeysetPage` | Cursor pagination parameters, cursor and result |
+| `io.github.neopen.core.context.JpaPlusContext` / `JpaPlusContextTaskDecorator` | Context snapshot and cross-thread task decorator |
 | `io.github.neopen.core.persistence.mapping.ResultMapper` | Mapper from results to DTOs |
 | `io.github.neopen.core.persistence.hql.HqlWrapper` | Chained HQL builder |
 | `io.github.neopen.core.persistence.hql.HqlOperator` / `StandardHqlOperator` | HQL custom operator interface and built-in implementation |

@@ -109,13 +109,11 @@ Add the starter dependency to your `pom.xml`:
 
 Replace `${version}` with the desired release version.
 
-> **Version notice**: this documentation describes version **0.8**.
-> The current Maven release is **0.4.x**, which does not include the 0.5–0.8 features
-> (enum conversion, field encryption, tree utilities, snowflake IDs, desensitization,
-> optimistic-lock retry, slow logging, query builder enhancements, multi-tenancy,
-> data permission, change history, dynamic data sources, logical-delete restoration,
-> batch upsert, filter skipping, stream queries, JDBC batching, metrics,
-> cursor pagination, batch streaming and context propagation).
+> **Version notice**: this documentation describes version **0.8** (the `main` branch, `0.8.0-SNAPSHOT`).
+> The current Maven release is **0.7.0**, which already includes multi-tenancy, data permission,
+> change history, dynamic data sources, filter skipping, stream queries, JDBC batching,
+> metrics and async audit publishing. Cursor pagination, batch streaming and context propagation
+> are available from a `main` build until 0.8.0 is released.
 > See the [release page](https://jpa.helpenx.com/version) for details.
 
 ## Quick Start

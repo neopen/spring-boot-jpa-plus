@@ -35,12 +35,7 @@ Unless stated otherwise, properties are bound by `JpaPlusProperties` with the pr
 | `neopen.jpa.metrics.enabled` | `boolean` | `false` | Whether to register datasource routing and slow SQL metrics; requires `micrometer-core` |
 | `neopen.jpa.metrics.slow-threshold-ms` | `long` | `1000` | Slow SQL metric threshold in milliseconds |
 | `neopen.jpa.convert.date-validation.enabled` | `boolean` | `true` | Whether to register the date validation aspect; read directly by the auto-configuration condition and skipped when the convert module is absent |
-| `neopen.jpa.jdbc-batch.enabled` | `boolean` | `false` | Whether to apply Hibernate JDBC batch settings automatically |
-| `neopen.jpa.jdbc-batch.batch-size` | `int` | `50` | Written to `hibernate.jdbc.batch_size`, must be greater than 0 |
-| `neopen.jpa.jdbc-batch.order-inserts` | `boolean` | `true` | Whether to order INSERTs by entity type for efficient batching |
-| `neopen.jpa.jdbc-batch.order-updates` | `boolean` | `true` | Whether to order UPDATEs by entity type |
-| `neopen.jpa.metrics.enabled` | `boolean` | `false` | Whether to collect datasource routing and slow SQL metrics; requires Micrometer on the classpath |
-| `neopen.jpa.metrics.slow-threshold-ms` | `long` | `1000` | Slow SQL metric threshold in milliseconds, must be greater than 0 |
+| `neopen.jpa.context-propagation.enabled` | `boolean` | `true` | Whether to register the cross-thread context propagation decorator; skipped when a custom `TaskDecorator` exists, see [Cross-thread context propagation](/en/core/context-propagation) |
 | `neopen.jpa.scopes.<name>` | `object` | empty | Overrides the switches above per datasource scope, see "Multi-datasource scope isolation" below |
 
 ## Extension Components
@@ -101,6 +96,8 @@ neopen:
     metrics:
       enabled: false
       slow-threshold-ms: 1000
+    context-propagation:
+      enabled: true
     convert:
       date-validation:
         enabled: true
@@ -131,8 +128,8 @@ neopen:
 | `slow-sql.enabled` / `slow-sql.threshold-ms` | Registers `SlowSqlHibernateCustomizer` with Hibernate's slow query threshold |
 | `jdbc-batch.*` | Registers `JdbcBatchHibernateCustomizer` with Hibernate's JDBC batching settings |
 | `metrics.*` | Registers `JpaPlusMetricsAutoConfiguration` to count datasource routing and slow SQL events (requires `micrometer-core`) |
+| `context-propagation.enabled` | Registers `JpaPlusContextTaskDecorator`; skipped when a custom `TaskDecorator` exists |
 | `convert.date-validation.enabled` | Registers `DateStrAspect` when the convert module is present |
-| `jdbc-batch.*` | Registers `JdbcBatchHibernateCustomizer` with Hibernate JDBC batch settings |
 | `metrics.enabled` / `metrics.slow-threshold-ms` | Registers `JpaPlusMetrics` and wraps the datasource with `SlowSqlMetricsDataSource`; requires Micrometer |
 
 These values are written to static switches when the application starts, so all consumers in the same JVM share them. They can also be adjusted at runtime through the setters of the corresponding utility classes.
