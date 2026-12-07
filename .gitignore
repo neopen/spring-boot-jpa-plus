@@ -30,6 +30,7 @@ target/
 .screenshots/
 /.nb-gradle/
 .mvn/
+.temp/
 build/
 !**/src/main/**/build/
 !**/src/test/**/build/
