@@ -228,7 +228,7 @@ export default defineConfig({
                 },
 
                 footer: {
-                    message: 'Released under the MIT License',
+                    message: 'Released under the Apache License 2.0',
                     copyright: 'Copyright © 2026 NeoPen'
                 },
 
@@ -345,7 +345,7 @@ export default defineConfig({
         },
 
         footer: {
-            message: '基于 MIT 许可证发布',
+            message: '基于 Apache License 2.0 发布',
             copyright: 'Copyright © 2026 NeoPen'
         },
 

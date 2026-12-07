@@ -9,7 +9,7 @@
 
 
 
-## 0.8.0 (开发中)
+## 0.8.0 (2026-12-07)
 
 0.8.0 是首个功能完整版本，整合 0.5–0.7 的能力，并补齐游标分页、流式分批与跨线程上下文传播，同时完成发布前的质量收尾。模块结构与 Maven 坐标保持不变。
 
@@ -19,7 +19,7 @@
 <dependency>
     <groupId>io.github.neopen</groupId>
     <artifactId>spring-boot-jpa-plus-starter</artifactId>
-    <version>0.8.0-SNAPSHOT</version>
+    <version>0.8.0</version>
 </dependency>
 ```
 
@@ -59,7 +59,7 @@
 - 覆盖率门槛接入 `verify`：core 行覆盖率不低于 70%，autoconfigure 不低于 72%。
 - 兼容性验证：JDK 17 / 21 与 Spring Boot 3.2 / 3.3 / 3.4 / 3.5（Hibernate 6.4 / 6.5 / 6.6）下全量 `mvn verify` 通过，并由 `compatibility.yml` 在 CI 中按矩阵执行。
 - 新增 MySQL 8.4 / PostgreSQL 16 方言集成用例（Testcontainers），覆盖过滤链、批量 upsert、流式分批与 JSON 字段。
-- `spring-boot-jpa-plus-starter` 改为 `pom` 打包（模块本身不含代码），发布时不再产出空 jar 与缺失的 javadoc。
+- `spring-boot-jpa-plus-starter` 保持 `jar` 打包，模块本身不含代码、仅聚合依赖，确保可直接作为普通依赖引入。
 - Javadoc 开启严格模式（`doclint=all`、告警即失败），五个发布模块零告警。
 - `neopen.jpa.datasource.*` 逻辑名称补齐空白校验。
 - 新增 `MetricsOverheadBenchmark`，中英文性能文档补充指标与日志开销数据。
@@ -70,7 +70,7 @@
 
 - 不引入破坏性变更；`stream(...)` 的返回类型与语义保持不变。
 - 指标、上下文传播均可通过配置关闭，关闭时不注册任何 Bean。
-- 0.5.0 起的能力均未单独发布，随本版本一并交付。
+- 0.5.0–0.7.0 已发布的能力保持不变，0.8.0 在此基础上新增游标分页、流式分批与上下文传播。
 
 ------
 

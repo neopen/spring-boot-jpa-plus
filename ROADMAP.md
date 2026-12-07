@@ -6,11 +6,11 @@
 
 | 项 | 当前状态 |
 | --- | --- |
-| 代码版本 | `0.8.0-SNAPSHOT`（`dev` 分支，已推送） |
-| Maven 已发布版本 | `0.4.x`（0.5 / 0.6 / 0.7 能力均未对外发布） |
+| 代码版本 | `0.8.0`（`main` 分支，已发布） |
+| Maven 已发布版本 | `0.8.0`（0.5 / 0.6 / 0.7 / 0.8 均已对外发布） |
 | 模块 | core / autoconfigure / convert / starter / extension / examples |
 | 技术基线 | JDK 17、Spring Boot 3.4.13、Hibernate 6.6.x |
-| 测试 | 421 个单元与集成测试（MySQL / PostgreSQL 用例需 Docker，无 Docker 时跳过 10 个），全量构建通过 |
+| 测试 | 主工程 437 个单元与集成测试（MySQL / PostgreSQL 用例需 Docker，无 Docker 时跳过 10 个），示例工程 47 个测试，全量构建通过 |
 | 文档 | 中英文 VitePress 站点，构建通过 |
 | 发布链路 | `.github/workflows/publish-maven.yml`（打 `v*` 标签触发 Central + GitHub Packages + Release） |
 | 文档发布 | `.github/workflows/deploy-docs.yml` |
@@ -19,8 +19,8 @@
 
 **结论：先 0.8，再按反馈决定是否需要 0.9，最后进入 1.0。**
 
-- 0.8 定位为「首个功能完整版本」，把 0.5–0.7 累积的能力一次性交付，用于收集真实使用反馈。
-- 0.9 作为能力增强版本，按 P3 计划交付游标分页、流式分批与上下文传播，不引入破坏性变更。
+- 0.8 定位为「首个功能完整版本」，整合 0.5–0.7 的累积能力，并交付游标分页、流式分批与上下文传播，用于收集真实使用反馈。
+- 0.9 作为反馈驱动的增强与质量版本，不引入破坏性变更；是否发布视 0.8 的使用反馈决定。
 - 1.0 表示 API 冻结与兼容性承诺，必须满足下文「1.0 进入条件」后才能发布。
 
 不在 0.8 直接跳到 1.0 的原因：
@@ -44,7 +44,7 @@ R1 进展（2026-11-23）：
 
 - 全量 `mvn verify` 通过：8 个模块、421 个测试（10 个方言用例无 Docker 时跳过），SpotBugs 零高危，JaCoCo 门槛达标；版本号与模块坐标一致。
 - R3 已完成：`docs/guide/migration-0.4-to-0.8.md` 与英文版补齐 0.8 新增配置（指标、上下文传播）、游标分页 / 流式分批 / 上下文传播的启用方式、行为变化与回滚说明。
-- R2 部分完成：本地 `altDeploymentRepository` staging 产出父 POM 与 5 个模块；core / autoconfigure / convert / extension 含 jar + sources + javadoc，starter 改为 pom 打包仅含 POM，避免空 jar 与缺失 javadoc。签名与 Central 上传待 CI Secrets 就绪后执行。
+- R2 部分完成：本地 `altDeploymentRepository` staging 产出父 POM 与 5 个模块；core / autoconfigure / convert / extension 含 jar + sources + javadoc，starter 保持 jar 打包（仅聚合依赖）以确保普通依赖可直接引入。签名与 Central 上传待 CI Secrets 就绪后执行。
 
 ### 二、兼容性矩阵（P1）
 
@@ -110,7 +110,7 @@ P2 进展（2026-11-21）：
 - 全量构建、文档构建、兼容矩阵全部通过。
 - `0.8.0` 发布到 Maven Central，发布说明与迁移指南同时上线。
 
-## P3（0.9）能力主线
+## P3 能力（已随 0.8.0 交付）
 
 P3 按「查询表达力 → 流式处理 → 上下文一致性」推进，同时收尾 P2 未完成的质量项。功能准入遵循 [FEATURE_SCOPE.md](FEATURE_SCOPE.md)。
 
@@ -131,7 +131,7 @@ P3 进展（2026-11-22）：
 - K3 已完成：新增 `JpaPlusContext` 快照（作用域、数据权限与租户过滤跳过深度、数据源路由栈）与 `JpaPlusContextTaskDecorator`；`run` / `call` 在 `finally` 中恢复执行线程原状态，支持嵌套与异常退出。自动配置按 `neopen.jpa.context-propagation.enabled`（默认开启）注册 `TaskDecorator`，已有自定义 Bean 时不覆盖。单元测试覆盖捕获/恢复、降深、跨线程、并发隔离与装饰器提交时捕获；自动配置测试覆盖默认注册、关闭与自定义优先。新增公开类型已登记 `API-REVIEW.md`。
 - F2 已完成：新增 `MetricsOverheadBenchmark`，在同一 H2 数据集上对比开启 `neopen.jpa.metrics` 前后的单语句 JDBC、JPA 计数与 100 实体分页查询耗时，并单独度量路由/慢 SQL 计数器成本；关闭时自动配置不注册任何 Bean，开销为零。基准数据与「日志仅按注解与阈值触发」的结论写入中英文性能文档。
 - D2 已完成：新增中英文 FAQ 页面，覆盖过滤链顺序、事务边界、跳过过滤、异步传播与流式关闭，并补充逻辑删除与租户上下文两个高频问题；侧边栏已注册。
-- D3 已完成：README（中英文）、`docs/version.md`（中英文）与 `CHANGELOG.md` 统一到 0.8.0 口径，补齐游标分页、流式分批、上下文传播与质量项；CHANGELOG 新增 0.8.0 段落，并将未发布的 0.5.0 更正为开发中。
+- D3 已完成：README（中英文）、`docs/version.md`（中英文）与 `CHANGELOG.md` 统一到 0.8.0 口径，补齐游标分页、流式分批、上下文传播与质量项；CHANGELOG 新增 0.8.0 段落，并统一 0.5.0–0.7.0 的已发布口径。
 
 ### 二、P2 收尾项（并入 P3）
 
@@ -153,9 +153,9 @@ P3 进展（2026-11-22）：
 
 ### 四、API 与兼容约束
 
-- K1、K3 会新增公开类型，需先登记到 `API-REVIEW.md`，0.9 发布后冻结。
+- K1、K3 会新增公开类型，需先登记到 `API-REVIEW.md`，0.8.0 发布后冻结。
 - K2 只新增方法，不改变现有 `stream(...)` 的返回类型与语义。
-- 0.9 不引入破坏性变更；确需调整的推迟到 1.0 前的最后一个 SNAPSHOT。
+- P3 不引入破坏性变更；确需调整的推迟到 1.0 前的最后一个 SNAPSHOT。
 
 ### 五、P3 完成定义（DoD）
 
@@ -197,7 +197,7 @@ P3 进展（2026-11-22）：
 
 | 风险 | 应对 |
 | --- | --- |
-| 0.5–0.7 能力首次发布暴露设计问题 | 0.8 保留破坏性调整窗口，问题集中在 0.9 处理 |
+| 0.8 整合多个版本能力时暴露设计问题 | 0.8 保留破坏性调整窗口，问题集中在 0.9 处理 |
 | 兼容矩阵成本高 | 先覆盖 Spring Boot 3.2 / 3.5 两端，中间版本按需补充 |
 | 发布链路（签名 / 凭证）失败 | R2 演练前置，密钥与口令在 CI Secrets 中校验 |
 | 文档与实现不同步 | D3 作为发布前强制检查项 |

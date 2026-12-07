@@ -12,7 +12,7 @@ This page records JMH benchmark data for 0.8.0 on a standard H2 dataset. It is i
 | Database | H2 2.3.232 in-memory |
 | JMH | 1.37, 1 fork, 1 thread, 5×3s warmup + 5×3s measurement |
 | OS | Windows 10, local developer machine, no CPU pinning or noise reduction |
-| Build | `0.8.0-SNAPSHOT`, release 17 bytecode |
+| Build | `0.8.0`, release 17 bytecode |
 
 ## Dataset
 
