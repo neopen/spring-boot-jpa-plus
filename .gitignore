@@ -40,8 +40,3 @@ build/
 
 ### Mac OS ###
 .DS_Store
-
-### Docs (VitePress) ###
-node_modules/
-docs/.vitepress/cache/
-docs/.vitepress/dist/
