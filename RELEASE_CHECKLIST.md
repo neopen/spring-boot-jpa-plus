@@ -7,7 +7,7 @@
 - [x] 根 `pom.xml`、6 个发布子模块与 benchmarks / demo 版本均为 `0.8.0`
 - [ ] 标签为 `v0.8.0`（CI 会执行 `versions:set`，无需手改发布版本）
 - [x] `CHANGELOG.md` 的 0.8.0 段落注明发布日期，依赖坐标更新为 `0.8.0`
-- [ ] `ROADMAP.md`、`docs/version.md`、`docs/en/version.md`、README 版本描述一致
+- [ ] `ROADMAP.md`、官网版本页（jpa-website 仓库 `version.md` / `en/version.md`）、README 版本描述一致
 - [ ] 无遗留的 `0.8.0-SNAPSHOT` 引用（CHANGELOG 历史段落除外）
 
 ## 二、构建与测试
@@ -15,9 +15,9 @@
 - [ ] `mvn -B -ntp clean install -Dgpg.skip=true` 全绿
 - [ ] SpotBugs 高优先级检查通过（`mvn verify`，根 POM 已配置 `effort=Max`、`threshold=High`）
 - [x] JaCoCo 行覆盖率门槛：core ≥ 70%，autoconfigure ≥ 72%（`verify` 阶段强制）
-- [ ] JMH 基线可复现，环境与数据已记录在 `docs/core/benchmark.md` / `docs/en/core/benchmark.md`
+- [ ] JMH 基线可复现，环境与数据已记录在官网性能基线页（jpa-website 仓库 `core/benchmark.md` / `en/core/benchmark.md`）
 - [ ] 测试数量与基线一致（当前主工程 437 个：core 331 / autoconfigure 55 / convert 24 / extension 27；示例工程 47 个）
-- [x] `docs` 目录 `npm run build` 通过，无死链
+- [x] 官网仓库 `npm run build` 通过，无死链
 - [ ] 示例工程可本地启动，0.8 新增能力（游标分页、流式分批、上下文传播）可演示
 - [ ] `mvn -B -ntp verify -Pcentral -Dgpg.skip=true` 能生成 sources / javadoc 制品
 
