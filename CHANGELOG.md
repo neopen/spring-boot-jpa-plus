@@ -7,7 +7,56 @@
 
 ------
 
+## 0.8.1 (2026-12-11)
 
+0.8.1 是安全补丁版本：只升级依赖版本，不新增能力，也不改变任何公开 API、模块结构与 Maven 坐标。
+
+### 依赖坐标
+
+```xml
+<dependency>
+    <groupId>io.github.neopen</groupId>
+    <artifactId>spring-boot-jpa-plus-starter</artifactId>
+    <version>0.8.1</version>
+</dependency>
+```
+
+### 安全修复
+
+| 组件 | 0.8.0 | 0.8.1 | 修复内容 |
+| --- | --- | --- | --- |
+| Spring Boot | 3.4.13 | 3.5.16 | 修复 Actuator 认证绕过、临时目录接管、计时侧信道等安全公告 |
+| Spring Framework | 6.2.15 | 6.2.19 | 修复 SpEL 任意方法调用与无界缓存 DoS、`UriComponentsBuilder` SSRF、`AntPathMatcher` DoS |
+| Spring Data Commons | 3.4.13 | 3.5.13 | 修复 `Sort` 解析栈溢出、投影绑定内存耗尽、属性路径缓存无界增长 |
+| Jackson | 2.18.5 | 2.21.9 | 修复 `PolymorphicTypeValidator` 绕过、`InetAddress` 反序列化 DNS 解析（SSRF）、数字解析 ReDoS 与 DoS |
+| Logback | 1.5.22 | 1.5.34 | 修复反序列化对象注入 |
+| Log4j API | 2.24.3 | 2.26.1 | 修复 `MapMessage` JSON 序列化对非有限浮点数编码不当 |
+| Tomcat Embed EL | 10.1.50 | 10.1.63 | 覆盖影响 10.1.61 及以下版本的 Tomcat 安全公告 |
+| Micrometer | 1.14.14 | 1.15.12 | 修复 HTTP 服务端指标 DoS |
+| AssertJ | 3.26.3 | 3.27.7 | 修复 `isXmlEqualTo` 的 XXE |
+| PostgreSQL JDBC | 42.7.8 | 42.7.15 | 修复 SCRAM 迭代次数导致的 CPU 耗尽与通道绑定静默降级 |
+| Guava | 33.4.8-jre | 33.8.0-jre | 修复 `CompactHashMap` 等反序列化不可控内存分配 |
+| commons-compress | 1.24.0 | 1.28.0 | 修复损坏归档解压 OOM 与无限循环 |
+| commons-lang3 | 3.17.0 | 3.19.0 | 修复长输入下的不受控递归 |
+| commons-codec | 1.18.0 | 1.23.0 | 修正 Blake3 密钥派生示例，避免连续 `doFinalize` 产生相同密钥 |
+
+升级后基于依赖树的漏洞扫描结果由 40 项降至 1 项。
+
+### 残留风险
+
+以下条目无法通过本次依赖升级消除，已确认不构成本项目的可利用路径：
+
+| 条目 | 原因 | 处置 |
+| --- | --- | --- |
+| CVE-2026-59281（spring-web 6.2.19） | 6.2.x 的修复版本 6.2.20 仅面向企业支持客户，开源版本需升级到 Spring Framework 7.0.9（即 Spring Boot 4） | 本库不渲染 MVC `Errors` 字段错误，不满足触发条件；后续随 Spring Boot 4 升级消除 |
+| CVE-2026-59378（Spring Boot） | 影响 3.5.0–3.5.18，Maven Central 尚无 3.5 线的修复版本 | 触发条件为 Jersey + Actuator + Spring Security + 健康检查路径冲突，本项目均不依赖 |
+| CVE-2026-134841~134848（PostgreSQL JDBC） | 影响 42.7.15 及以下，42.7.15 已是当前最新发布版本 | 该依赖仅用于 Testcontainers 测试，不进入发布产物 |
+
+### 兼容性
+
+- Java 17 基线不变，JDK 17 / 21 均可构建。
+- 模块结构、公开 API、配置项与默认行为完全不变，可直接替换 0.8.0。
+- 本库为 starter，下游应用最终解析到的 Spring / Jackson / Logback 等版本由应用自身的 Spring Boot BOM 决定；升级本库后，建议同时将应用的 Spring Boot 升级到 3.5.15 及以上，否则仍会解析到旧版本。
 
 ## 0.8.0 (2026-12-07)
 

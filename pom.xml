@@ -8,7 +8,7 @@
 
     <groupId>io.github.neopen</groupId>
     <artifactId>spring-boot-jpa-plus</artifactId>
-    <version>0.8.0</version>
+    <version>0.8.1</version>
     <packaging>pom</packaging>
 
     <name>Spring Boot JPA Plus</name>
