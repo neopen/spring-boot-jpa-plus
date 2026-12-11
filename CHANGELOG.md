@@ -45,7 +45,7 @@
 ### 说明
 
 - 仅升级依赖，模块结构、公开 API、配置项与默认行为不变，可直接替换 0.8.0；Java 17 基线不变。
-- 残留 1 项 CVE-2026-59281（spring-web 6.2.19）：6.2.x 的修复版本仅面向企业支持客户，需 Spring Framework 7 才能消除；本库不渲染 MVC `Errors` 字段错误，无触发路径。
+- 仍无开源修复版本的公告：spring-web CVE-2026-59281（6.2.x 修复仅面向企业支持客户）、Spring Boot CVE-2026-59378（需 Jersey + Actuator + Spring Security 组合）、PostgreSQL JDBC CVE-2026-134841~134848（仅 test 作用域）；本项目均不满足触发条件。
 - 下游应用最终解析到的 Spring / Jackson / Logback 版本由应用自身的 Spring Boot BOM 决定，建议同步升级到 3.5.15 及以上。
 
 ## 0.8.0 (2026-12-07)
