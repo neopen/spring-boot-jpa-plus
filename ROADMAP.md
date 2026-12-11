@@ -6,10 +6,10 @@
 
 | 项 | 当前状态 |
 | --- | --- |
-| 代码版本 | `0.8.0`（`main` 分支，已发布） |
-| Maven 已发布版本 | `0.8.0`（0.5 / 0.6 / 0.7 / 0.8 均已对外发布） |
+| 代码版本 | `0.8.1`（`main` 分支，已发布） |
+| Maven 已发布版本 | `0.8.1`（0.5 / 0.6 / 0.7 / 0.8 / 0.8.1 均已对外发布） |
 | 模块 | core / autoconfigure / convert / starter / extension / examples |
-| 技术基线 | JDK 17、Spring Boot 3.4.13、Hibernate 6.6.x |
+| 技术基线 | JDK 17、Spring Boot 3.5.16、Hibernate 6.6.x |
 | 测试 | 主工程 437 个单元与集成测试（MySQL / PostgreSQL 用例需 Docker，无 Docker 时跳过 10 个），示例工程 47 个测试，全量构建通过 |
 | 文档 | 中英文 VitePress 站点，构建通过 |
 | 发布链路 | `.github/workflows/publish-maven.yml`（打 `v*` 标签触发 Central + GitHub Packages + Release） |
@@ -64,7 +64,7 @@ C1 – C3 进展（2026-11-23）：
 C4 进展（2026-11-23）：
 
 - 新增 MySQL 8.4 与 PostgreSQL 16 的 Testcontainers 方言用例，覆盖逻辑删除 / 租户 / 数据权限过滤、批量 upsert、HQL 流式分批与 JSON 字段往返；未检测到 Docker 时整类跳过（本地 10 个用例跳过，构建通过）。
-- 新增 `.github/workflows/compatibility.yml`：JDK 17 / 21 × Spring Boot 3.2.12 / 3.3.5 / 3.4.13 / 3.5.0 矩阵执行全量 `verify`，CI 运行器自带 Docker，方言用例会真实执行。
+- 新增 `.github/workflows/compatibility.yml`：JDK 17 / 21 × Spring Boot 3.2.12 / 3.3.13 / 3.4.13 / 3.5.16 矩阵执行全量 `verify`，CI 运行器自带 Docker，方言用例会真实执行。
 
 ### 三、API 一致性（P1）
 

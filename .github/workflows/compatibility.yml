@@ -21,15 +21,15 @@ jobs:
       matrix:
         include:
           - java: 17
-            boot: 3.4.13
+            boot: 3.5.16
           - java: 21
+            boot: 3.5.16
+          - java: 17
             boot: 3.4.13
+          - java: 17
+            boot: 3.3.13
           - java: 17
             boot: 3.2.12
-          - java: 17
-            boot: 3.3.5
-          - java: 17
-            boot: 3.5.0
     steps:
       - uses: actions/checkout@v4
 
