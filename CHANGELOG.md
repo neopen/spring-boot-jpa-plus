@@ -64,6 +64,16 @@ public <S extends OrderVo> VoConverter<Order, S> baseVo(Order entity) {
 
 `io.github.neopen.extension.cache.MyLruCache` 与 `LRUCache` 功能重复且无内部使用，已直接移除，统一使用 `LRUCache`。两者此前均标注为内部实现，不承诺跨版本兼容。
 
+### 修复
+
+#### 补充 Tomcat 核心与 WebSocket 制品的版本覆盖
+
+0.8.1 仅覆盖了 `tomcat-embed-el`，由于 `spring-boot-dependencies` 以 import 方式引入，其内部 `tomcat.version` 占位符不会读取本 POM 的属性，导致 Web 应用实际解析到受漏洞影响的 `tomcat-embed-core` / `tomcat-embed-websocket` 10.1.55。现已显式声明这两个制品的 `dependencyManagement` 覆盖，统一解析到 10.1.63。
+
+#### 新增 OSV-Scanner 依赖漏洞扫描工作流
+
+新增 `.github/workflows/dependency-scan.yml`，在 `pom.xml` 变更、PR 及每周定时任务中扫描全部依赖传递链；Spring Framework 6.2.x 无开源修复版本的 3 个公告记录在 `.osv-scanner.toml` 中，标注原因与复查日期。
+
 ## 0.8.1 (2026-12-11)
 
 0.8.1 是安全补丁版本：只升级依赖版本，不新增能力，也不改变任何公开 API、模块结构与 Maven 坐标。
