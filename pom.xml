@@ -131,6 +131,22 @@
                 <version>${tomcat.version}</version>
             </dependency>
 
+            <!--
+                spring-boot-dependencies 以 import 方式引入，其内部占位符不会读取本 POM 的
+                tomcat.version 属性，因此核心与 WebSocket 制品需要逐一声明覆盖。
+            -->
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-core</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.apache.tomcat.embed</groupId>
+                <artifactId>tomcat-embed-websocket</artifactId>
+                <version>${tomcat.version}</version>
+            </dependency>
+
             <dependency>
                 <groupId>org.postgresql</groupId>
                 <artifactId>postgresql</artifactId>
