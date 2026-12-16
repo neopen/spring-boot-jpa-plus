@@ -48,7 +48,7 @@
 | 包 | 类型 |
 | --- | --- |
 | `annotation` | `DateStrFormat`、`DateStrValid` |
-| `converter` | `BaseVoService`、`BasePredicateService`、`BaseServiceFactory`、`AbstractBaseService`、`BaseVoCommom`、`ThrowingConsumer` |
+| `converter` | `BaseVoService`、`BasePredicateService`、`BaseServiceFactory`、`AbstractBaseService`、`VoConverter`、`ThrowingConsumer` |
 | `mapping` | `ParamField`、`ParamIgnore`、`ParamMapper` |
 
 ### extension
@@ -78,7 +78,7 @@
 
 | 编号 | 问题 | 影响 | 处理建议 |
 | --- | --- | --- | --- |
-| API-1 | `BaseVoCommom` 拼写错误（应为 `Common`） | 公开类型名带入 1.0 后难以修正 | 0.9 新增 `BaseVoCommon` 并弃用旧名，1.0 移除 |
+| API-1 | ~~`BaseVoCommom` 拼写错误~~（已解决：0.9 直接重命名为 `VoConverter`，方法改为 `convert`，不保留旧名） | 公开类型名带入 1.0 后难以修正 | 已完成 |
 | API-2 | `condition.QueryCondition` 与 `query.QueryCondition` 同名 | 通配导入时产生歧义 | 文档统一推荐 `condition` 包；0.9 评估合并，1.0 前给出结论 |
 | API-3 | `MyLruCache` 与 `LRUCache` 并存 | 职责重叠、命名不一致 | 归为内部；0.9 合并为一个实现 |
 | API-4 | `JpaPlusException` 语义未声明 | 难以判断捕获边界 | 在 javadoc 中固定为「实体元数据或类型转换失败」，参数错误仍用 `IllegalArgumentException` |

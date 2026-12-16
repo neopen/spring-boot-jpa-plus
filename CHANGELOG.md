@@ -7,6 +7,48 @@
 
 ------
 
+## 未发布 (0.9.0)
+
+### 不兼容变更
+
+#### `BaseVoCommom` 重命名为 `VoConverter`
+
+`BaseVoCommom` 存在拼写错误（`Commom` 应为 `Common`），且方法名 `setCommonVo` 不符合转换器语义。该类型在 1.0 冻结后难以修正，因此在 0.9.0 直接移除旧名，替换为标准命名的 `VoConverter<T, V>`，不保留兼容别名。
+
+| 项 | 0.8.x | 0.9.0 |
+| --- | --- | --- |
+| 接口 | `io.github.neopen.convert.converter.BaseVoCommom<T, V>` | `io.github.neopen.convert.converter.VoConverter<T, V>` |
+| 方法 | `V setCommonVo(T entity)` | `V convert(T entity)` |
+| `BaseVoService#baseVo` 返回类型 | `BaseVoCommom<T, S>` | `VoConverter<T, S>` |
+
+只调用 `BaseVoService#parseVo(...)` 的代码无需改动；直接影响的是直接引用该接口，或重写 `baseVo(...)` 的代码：
+
+```java
+// 0.8.x
+import io.github.neopen.convert.converter.BaseVoCommom;
+
+public <S extends OrderVo> BaseVoCommom<Order, S> baseVo(Order entity) {
+    return (t) -> {
+        // 组装 OrderVo
+    };
+}
+```
+
+改为：
+
+```java
+// 0.9.0
+import io.github.neopen.convert.converter.VoConverter;
+
+public <S extends OrderVo> VoConverter<Order, S> baseVo(Order entity) {
+    return (t) -> {
+        // 组装 OrderVo
+    };
+}
+```
+
+若代码直接调用了转换函数，将 `.setCommonVo(entity)` 改为 `.convert(entity)`。
+
 ## 0.8.1 (2026-12-11)
 
 0.8.1 是安全补丁版本：只升级依赖版本，不新增能力，也不改变任何公开 API、模块结构与 Maven 坐标。
