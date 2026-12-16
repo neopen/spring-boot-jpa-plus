@@ -47,7 +47,7 @@ public interface BaseVoService<@NotNull T, @NotNull V> extends BaseServiceFactor
      * @return 视图对象转换函数
      * @throws Exception 创建转换函数失败时抛出
      */
-    default <S extends V> BaseVoCommom<T, S> baseVo(@NotNull T entity) throws Exception {
+    default <S extends V> VoConverter<T, S> baseVo(@NotNull T entity) throws Exception {
         return (t) -> null;
     }
 
@@ -60,7 +60,7 @@ public interface BaseVoService<@NotNull T, @NotNull V> extends BaseServiceFactor
      * @throws Exception 转换失败时抛出
      */
     default <S extends T> V parseVo(@NotNull S entity) throws Exception {
-        return baseVo(entity).setCommonVo(entity);
+        return baseVo(entity).convert(entity);
     }
 
     /**

@@ -16,7 +16,7 @@
 package io.github.neopen.demo.service.support;
 
 import io.github.neopen.convert.converter.AbstractBaseService;
-import io.github.neopen.convert.converter.BaseVoCommom;
+import io.github.neopen.convert.converter.VoConverter;
 import io.github.neopen.demo.bean.entity.Product;
 import io.github.neopen.demo.bean.param.ProductParam;
 import io.github.neopen.demo.bean.param.ProductQueryParam;
@@ -114,7 +114,7 @@ public abstract class AbstractProductService
 
     /** {@inheritDoc} */
     @Override
-    public <S extends ProductVo> BaseVoCommom<Product, S> baseVo(Product entity) {
+    public <S extends ProductVo> VoConverter<Product, S> baseVo(Product entity) {
         return (t) -> {
             if (t == null) {
                 return null;

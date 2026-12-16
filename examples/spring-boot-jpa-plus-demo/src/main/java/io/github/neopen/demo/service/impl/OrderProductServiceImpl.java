@@ -16,7 +16,7 @@
 package io.github.neopen.demo.service.impl;
 
 import io.github.neopen.convert.converter.AbstractBaseService;
-import io.github.neopen.convert.converter.BaseVoCommom;
+import io.github.neopen.convert.converter.VoConverter;
 import io.github.neopen.core.persistence.hql.HqlWrapper;
 import io.github.neopen.core.persistence.manager.JpaPlusHqlExecutor;
 import io.github.neopen.demo.bean.entity.Order;
@@ -87,7 +87,7 @@ public class OrderProductServiceImpl extends AbstractBaseService<OrderProductVo,
 
     /** {@inheritDoc} */
     @Override
-    public <S extends OrderProductVo> BaseVoCommom<OrderProduct, S> baseVo(OrderProduct entity) throws Exception {
+    public <S extends OrderProductVo> VoConverter<OrderProduct, S> baseVo(OrderProduct entity) throws Exception {
         return (t) -> {
             if (t == null)
                 return null;

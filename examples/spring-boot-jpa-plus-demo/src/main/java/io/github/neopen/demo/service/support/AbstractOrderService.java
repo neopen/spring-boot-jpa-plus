@@ -17,7 +17,7 @@ package io.github.neopen.demo.service.support;
 
 import cn.hutool.core.util.RandomUtil;
 import io.github.neopen.convert.converter.AbstractBaseService;
-import io.github.neopen.convert.converter.BaseVoCommom;
+import io.github.neopen.convert.converter.VoConverter;
 import io.github.neopen.demo.bean.entity.Order;
 import io.github.neopen.demo.bean.param.OrderParam;
 import io.github.neopen.demo.bean.param.OrderProductParam;
@@ -150,7 +150,7 @@ public abstract class AbstractOrderService
 
     /** {@inheritDoc} */
     @Override
-    public <S extends OrderVo> BaseVoCommom<Order, S> baseVo(Order entity) {
+    public <S extends OrderVo> VoConverter<Order, S> baseVo(Order entity) {
         return (t) -> {
             if (t == null) {
                 return null;
