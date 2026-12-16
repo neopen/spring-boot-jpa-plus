@@ -27,7 +27,11 @@ import javax.sql.DataSource;
  * {@link SlowSqlMetricsDataSource}。已经在最外层的装饰数据源不会被
  * 重复包装。</p>
  *
+ * <p><strong>内部实现，不承诺兼容</strong>：由自动装配注册，
+ * 升级时可能调整或移除，业务代码不应直接依赖。</p>
+ *
  * @author neopen
+ * @since 0.7.0
  * @see JpaPlusMetrics
  * @see SlowSqlMetricsDataSource
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>

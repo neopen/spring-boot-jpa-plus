@@ -71,7 +71,11 @@ import org.springframework.orm.jpa.SharedEntityManagerCreator;
  * 用户可以自行提供实现来覆盖默认组件。
  * </p>
  *
+ * <p><strong>内部实现，不承诺兼容</strong>：仅由自动配置导入文件加载，
+ * 升级时可能调整或移除，业务代码不应直接依赖。</p>
+ *
  * @author neopen
+ * @since 0.1.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

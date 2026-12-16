@@ -34,7 +34,11 @@ import java.lang.reflect.Method;
  * 原有数据源。切面顺序设置为最高优先级，保证在事务开启前切换
  * 数据源。</p>
  *
+ * <p><strong>内部实现，不承诺兼容</strong>：由自动装配注册，
+ * 升级时可能调整或移除，业务代码不应直接依赖。</p>
+ *
  * @author neopen
+ * @since 0.6.0
  * @see JpaPlusRoutingDataSource
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>

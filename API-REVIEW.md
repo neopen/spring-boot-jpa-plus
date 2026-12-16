@@ -83,7 +83,7 @@
 | API-3 | ~~`MyLruCache` 与 `LRUCache` 并存~~（已解决：0.9 移除未使用的 `MyLruCache`，统一保留 `LRUCache`） | 职责重叠、命名不一致 | 已完成 |
 | API-4 | `JpaPlusException` 语义未声明 | 难以判断捕获边界 | 在 javadoc 中固定为「实体元数据或类型转换失败」，参数错误仍用 `IllegalArgumentException` |
 | API-5 | `Json` 名称过于通用 | 通配导入易冲突 | 保持现状，文档提示按需导入 |
-| API-6 | autoconfigure 包内 public 实现类较多 | 用户可能误用为 API | 本次盘点已列为内部，1.0 冻结时不承诺兼容 |
+| API-6 | ~~autoconfigure 包内 public 实现类较多~~（已解决：autoconfigure 的 11 个内部类型已补充 `@since` 与「内部实现，不承诺兼容」javadoc 标注） | 用户可能误用为 API | 已完成 |
 
 ## 0.8 已完成的一致性修正
 

@@ -33,7 +33,11 @@ import javax.sql.DataSource;
  * Micrometer 时生效。注册 {@link JpaPlusMetrics} 与数据源后处理器，
  * 不使用指标功能时不会引入任何额外依赖。</p>
  *
+ * <p><strong>内部实现，不承诺兼容</strong>：仅由自动配置导入文件加载，
+ * 升级时可能调整或移除，业务代码不应直接依赖。</p>
+ *
  * @author neopen
+ * @since 0.7.0
  * @see JpaPlusMetrics
  * @see SlowSqlMetricsDataSource
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>

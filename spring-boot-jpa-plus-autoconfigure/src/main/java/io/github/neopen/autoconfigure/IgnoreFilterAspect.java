@@ -39,7 +39,11 @@ import java.lang.reflect.Method;
  *
  * <p>切面顺序低于数据源切面，保证在数据源已经确定后再调整过滤。</p>
  *
+ * <p><strong>内部实现，不承诺兼容</strong>：由自动装配注册，
+ * 升级时可能调整或移除，业务代码不应直接依赖。</p>
+ *
  * @author neopen
+ * @since 0.7.0
  * @see Tenants#ignore()
  * @see DataScopes#ignore()
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>

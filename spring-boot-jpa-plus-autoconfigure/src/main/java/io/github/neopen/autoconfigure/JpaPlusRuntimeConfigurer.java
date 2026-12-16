@@ -45,7 +45,11 @@ import java.util.Map;
  * <p>{@code neopen.jpa.scopes} 下的配置会按作用域名称写入对应的
  * 隔离开关，配合 {@code JpaPlusScope} 在访问不同数据源时生效。</p>
  *
+ * <p><strong>内部实现，不承诺兼容</strong>：由自动装配创建，
+ * 升级时可能调整或移除，业务代码不应直接依赖。</p>
+ *
  * @author neopen
+ * @since 0.5.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

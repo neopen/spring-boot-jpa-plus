@@ -38,7 +38,11 @@ import javax.sql.DataSource;
  *
  * <p>启用后 {@code @DataSource} 注解即可切换数据源。</p>
  *
+ * <p><strong>内部实现，不承诺兼容</strong>：仅由自动配置导入文件加载，
+ * 升级时可能调整或移除，业务代码不应直接依赖。</p>
+ *
  * @author neopen
+ * @since 0.6.0
  * @see JpaPlusRoutingDataSource
  * @see DataSourceAspect
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>

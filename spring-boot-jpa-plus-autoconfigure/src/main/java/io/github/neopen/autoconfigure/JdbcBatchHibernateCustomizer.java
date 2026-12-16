@@ -29,7 +29,11 @@ import java.util.Map;
  * 适合批量导入等场景；如果业务依赖严格的写入顺序，可以关闭对应的
  * 排序开关。</p>
  *
+ * <p><strong>内部实现，不承诺兼容</strong>：由自动装配注册，
+ * 升级时可能调整或移除，业务代码不应直接依赖。</p>
+ *
  * @author neopen
+ * @since 0.7.0
  * @see JpaPlusProperties.JdbcBatch
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>

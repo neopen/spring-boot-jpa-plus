@@ -34,7 +34,11 @@ import java.util.Locale;
  * <p>仅在 {@code neopen.jpa.metrics.enabled=true} 且容器中存在
  * {@link MeterRegistry} 时注册，未引入 Micrometer 的项目不受影响。</p>
  *
+ * <p><strong>内部实现，不承诺兼容</strong>：由自动装配创建，
+ * 升级时可能调整或移除，业务代码不应直接依赖。</p>
+ *
  * @author neopen
+ * @since 0.7.0
  * @see JpaPlusMetricsAutoConfiguration
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>

@@ -29,7 +29,11 @@ import java.util.Map;
  * <p>Hibernate 只输出 SQL 原文，不包含绑定参数；需要参数时请同时
  * 开启 {@code hibernate.show_sql} 或 SQL 日志器。</p>
  *
+ * <p><strong>内部实现，不承诺兼容</strong>：由自动装配注册，
+ * 升级时可能调整或移除，业务代码不应直接依赖。</p>
+ *
  * @author neopen
+ * @since 0.5.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

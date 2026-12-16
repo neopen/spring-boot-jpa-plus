@@ -47,7 +47,11 @@ import java.util.concurrent.TimeUnit;
  * <p>装饰器只改变连接的返回类型，连接、事务与语句行为全部委托给
  * 原始数据源。</p>
  *
+ * <p><strong>内部实现，不承诺兼容</strong>：由自动装配包装数据源，
+ * 升级时可能调整或移除，业务代码不应直接依赖。</p>
+ *
  * @author neopen
+ * @since 0.7.0
  * @see JpaPlusMetrics
  * @see JpaPlusMetricsAutoConfiguration
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
