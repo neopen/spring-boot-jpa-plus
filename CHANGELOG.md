@@ -72,7 +72,7 @@ public <S extends OrderVo> VoConverter<Order, S> baseVo(Order entity) {
 
 #### 新增 OSV-Scanner 依赖漏洞扫描工作流
 
-新增 `.github/workflows/dependency-scan.yml`，在 `pom.xml` 变更、PR 及每周定时任务中扫描全部依赖传递链；Spring Framework 6.2.x 无开源修复版本的 3 个公告记录在 `.osv-scanner.toml` 中，标注原因与复查日期。
+新增 `.github/workflows/dependency-scan.yml`，在 `pom.xml` 变更、PR 及每周定时任务中扫描全部依赖传递链；Spring Framework 6.2.x 无开源修复版本的 3 个公告记录在 `osv-scanner.toml` 中，标注原因与复查日期。
 
 ## 0.8.1 (2026-12-11)
 

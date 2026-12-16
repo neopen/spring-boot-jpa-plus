@@ -6,15 +6,15 @@
 
 [[IgnoredVulns]]
 id = "GHSA-549f-4rpc-3rw9"
-ignoreUntil = 2027-06-30
+effectiveUntil = 2027-06-30
 reason = "CVE-2026-59281 仅在 Spring Framework 7.0.9 修复，6.2.x 已无开源修复版本；本库不渲染 MVC EscapedErrors，需随 Spring Boot 4 升级整体处理。"
 
 [[IgnoredVulns]]
 id = "GHSA-j9f9-w8pj-32f8"
-ignoreUntil = 2027-06-30
+effectiveUntil = 2027-06-30
 reason = "CVE-2026-47890 仅在 Spring Framework 7.0.9 修复，6.2.x 已无开源修复版本；仅影响 MVC 片段渲染的 SSE 流，需随 Spring Boot 4 升级整体处理。"
 
 [[IgnoredVulns]]
 id = "GHSA-pc63-qcmh-9cmg"
-ignoreUntil = 2027-06-30
+effectiveUntil = 2027-06-30
 reason = "CVE-2026-47884 仅在 Spring Framework 7.0.9 修复，6.2.x 已无开源修复版本；仅影响 XsltView 路径限制，需随 Spring Boot 4 升级整体处理。"
