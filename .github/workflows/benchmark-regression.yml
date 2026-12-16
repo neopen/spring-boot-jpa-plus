@@ -1,0 +1,61 @@
+name: Benchmark Regression
+
+on:
+  pull_request:
+    paths:
+      - 'spring-boot-jpa-plus-core/**'
+      - 'spring-boot-jpa-plus-autoconfigure/**'
+      - 'spring-boot-jpa-plus-benchmarks/**'
+      - 'pom.xml'
+      - '.github/workflows/benchmark-regression.yml'
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: benchmark-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  filter-chain:
+    name: FilterChainBenchmark 回归门槛
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+
+      # 只构建基准模块及其依赖，跳过测试以缩短耗时。
+      - name: 构建基准 jar
+        run: >
+          mvn -B -ntp -pl spring-boot-jpa-plus-benchmarks -am package
+          -DskipTests -Dgpg.skip=true
+          -Dmaven.wagon.http.retryHandler.count=5
+          -Daether.connector.http.retryHandler.count=5
+
+      # 缩短预热与度量时间，仅用于回归门槛；完整基线在本地执行。
+      - name: 运行 FilterChainBenchmark
+        run: >
+          java -jar spring-boot-jpa-plus-benchmarks/target/jpa-plus-benchmarks.jar
+          FilterChainBenchmark
+          -f 1 -wi 2 -i 3 -w 1s -r 1s
+          -rf json -rff target/benchmark-result.json
+
+      - name: 校验回归门槛
+        run: >
+          python3 spring-boot-jpa-plus-benchmarks/check-regression.py
+          spring-boot-jpa-plus-benchmarks/regression-thresholds.json
+          target/benchmark-result.json
+
+      - name: 上传基准结果
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-result
+          path: target/benchmark-result.json
+          if-no-files-found: ignore

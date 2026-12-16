@@ -1,0 +1,14 @@
+{
+  "description": "纯 CPU 微基准回归门槛。maxScore 为基线值的数十倍，用于拦截数量级回退，不作为性能目标值。",
+  "unit": "ns/op",
+  "benchmarks": {
+    "FilterChainBenchmark.logicDeleteOnly": {
+      "baseline": 22,
+      "maxScore": 2000
+    },
+    "FilterChainBenchmark.withAllFilters": {
+      "baseline": 68,
+      "maxScore": 5000
+    }
+  }
+}
