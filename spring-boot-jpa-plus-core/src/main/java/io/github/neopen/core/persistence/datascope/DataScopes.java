@@ -36,6 +36,7 @@ import java.util.function.Supplier;
  * 且返回非空规则时才生效。</p>
  *
  * @author neopen
+ * @since 0.6.0
  * @see DataRule
  * @see DataPermissionProvider
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>

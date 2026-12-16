@@ -39,6 +39,7 @@ import java.util.List;
  * @param values 允许的字段值，不能为空
  * @param logic  与上一条规则的组合方式，不能为 {@code null}
  * @author neopen
+ * @since 0.6.0
  * @see DataScopes
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>

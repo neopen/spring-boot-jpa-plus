@@ -28,6 +28,7 @@ import java.lang.annotation.Target;
  * 例如客户端回传的标识、扩展信息或审计字段。</p>
  *
  * @author neopen
+ * @since 0.5.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

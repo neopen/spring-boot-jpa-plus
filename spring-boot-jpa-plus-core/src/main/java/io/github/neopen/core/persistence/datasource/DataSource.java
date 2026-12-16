@@ -44,6 +44,7 @@ import java.lang.annotation.Target;
  * 否则事务开启后连接已经绑定，切换不会生效。</p>
  *
  * @author neopen
+ * @since 0.6.0
  * @see DataSourceContext
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>

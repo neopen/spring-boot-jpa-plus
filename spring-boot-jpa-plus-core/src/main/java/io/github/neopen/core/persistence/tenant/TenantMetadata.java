@@ -27,6 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>按实体类型缓存 {@link TenantId} 字段信息，避免重复反射。</p>
  *
  * @author neopen
+ * @since 0.6.0
  * @see Tenants
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>

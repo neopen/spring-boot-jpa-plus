@@ -43,6 +43,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 会复用同一份快照。</p>
  *
  * @author neopen
+ * @since 0.6.0
  * @see Audited
  * @see AuditTrailListener
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>

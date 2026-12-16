@@ -35,6 +35,7 @@ import java.util.List;
  * @param <T> 实体类型
  *
  * @author neopen
+ * @since 0.8.0
  * @see KeysetCursor
  * @see KeysetPageParams
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>

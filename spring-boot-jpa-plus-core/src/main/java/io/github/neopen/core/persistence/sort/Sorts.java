@@ -57,6 +57,7 @@ import java.util.function.UnaryOperator;
  * 非法方向抛出 {@link IllegalArgumentException}。</p>
  *
  * @author neopen
+ * @since 0.3.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

@@ -40,6 +40,7 @@ import java.util.List;
  * 脱敏只影响 JSON 输出，不修改对象字段本身。</p>
  *
  * @author neopen
+ * @since 0.5.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

@@ -22,6 +22,7 @@ package io.github.neopen.core.persistence.tenant;
  * 它接入 {@link Tenants}。</p>
  *
  * @author neopen
+ * @since 0.6.0
  * @see Tenants
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>

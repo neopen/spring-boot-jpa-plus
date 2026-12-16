@@ -40,6 +40,7 @@ import org.springframework.dao.OptimisticLockingFailureException;
  * 以及幂等和限流切面。</p>
  *
  * @author neopen
+ * @since 0.1.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

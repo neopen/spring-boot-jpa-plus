@@ -31,6 +31,7 @@ package io.github.neopen.core.id;
  * 组合唯一。</p>
  *
  * @author neopen
+ * @since 0.5.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

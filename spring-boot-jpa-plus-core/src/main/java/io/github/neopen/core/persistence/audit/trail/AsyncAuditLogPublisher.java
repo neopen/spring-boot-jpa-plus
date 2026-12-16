@@ -42,6 +42,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * 顺序一致。确需提高吞吐量时可以增加线程数，但顺序不再有保证。</p>
  *
  * @author neopen
+ * @since 0.7.0
  * @see AuditLogPublisher
  * @see AuditTrails#setPublisher(AuditLogPublisher)
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>

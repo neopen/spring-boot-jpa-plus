@@ -34,6 +34,7 @@ import org.springframework.core.task.TaskDecorator;
  * 中，仍由 {@code TenantProvider} 决定。</p>
  *
  * @author neopen
+ * @since 0.8.0
  * @see JpaPlusContext
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>

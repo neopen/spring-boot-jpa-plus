@@ -40,6 +40,7 @@ import java.util.List;
  * }</pre>
  *
  * @author neopen
+ * @since 0.8.0
  * @see KeysetPageParams
  * @see KeysetPage
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>

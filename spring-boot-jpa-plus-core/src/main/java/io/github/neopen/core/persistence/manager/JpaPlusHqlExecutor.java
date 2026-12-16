@@ -45,6 +45,7 @@ import java.util.regex.Pattern;
  * <p>基于 JPA 命名参数执行类型安全查询、分页查询及批量写操作。</p>
  *
  * @author neopen
+ * @since 0.1.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

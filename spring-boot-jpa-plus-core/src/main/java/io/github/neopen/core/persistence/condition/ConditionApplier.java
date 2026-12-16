@@ -21,6 +21,7 @@ package io.github.neopen.core.persistence.condition;
  * <p>由查询构造器实现，把参数注解解析出的条件写入具体查询。</p>
  *
  * @author neopen
+ * @since 0.3.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

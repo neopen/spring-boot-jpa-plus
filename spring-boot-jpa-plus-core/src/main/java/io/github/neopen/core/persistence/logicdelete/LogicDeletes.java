@@ -45,6 +45,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 逻辑删除条件。</p>
  *
  * @author neopen
+ * @since 0.4.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

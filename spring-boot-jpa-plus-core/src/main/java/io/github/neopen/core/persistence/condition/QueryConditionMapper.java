@@ -55,6 +55,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>注解元数据与嵌套字段按参数类型缓存，重复调用不会重复反射扫描。</p>
  *
  * @author neopen
+ * @since 0.3.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

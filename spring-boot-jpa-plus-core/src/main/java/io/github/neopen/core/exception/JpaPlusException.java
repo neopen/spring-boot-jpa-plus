@@ -25,6 +25,7 @@ package io.github.neopen.core.exception;
  * 运行状态不满足使用 {@link IllegalStateException}，不要用本异常替代二者。</p>
  *
  * @author neopen
+ * @since 0.1.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

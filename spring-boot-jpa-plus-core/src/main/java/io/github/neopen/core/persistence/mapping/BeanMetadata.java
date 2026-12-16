@@ -27,6 +27,7 @@ import java.util.Map;
  * 规范化名称忽略大小写与下划线，同时包含 JPA 列名别名。</p>
  *
  * @author neopen
+ * @since 0.5.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

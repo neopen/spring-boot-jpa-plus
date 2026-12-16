@@ -44,6 +44,7 @@ import java.util.function.Supplier;
  * <p>快照创建后不可变，可以安全地在多个线程之间共享。</p>
  *
  * @author neopen
+ * @since 0.8.0
  * @see JpaPlusContextTaskDecorator
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>

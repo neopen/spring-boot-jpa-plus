@@ -24,6 +24,7 @@ import java.util.List;
  * 成功消息、响应编码、空数据响应及统一响应对象的扩展属性。</p>
  *
  * @author neopen
+ * @since 0.1.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

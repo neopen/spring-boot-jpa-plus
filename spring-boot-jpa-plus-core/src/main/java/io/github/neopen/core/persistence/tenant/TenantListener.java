@@ -26,6 +26,7 @@ import jakarta.persistence.PreUpdate;
  * 自动写入当前租户。</p>
  *
  * @author neopen
+ * @since 0.6.0
  * @see TenantId
  * @see Tenants
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>

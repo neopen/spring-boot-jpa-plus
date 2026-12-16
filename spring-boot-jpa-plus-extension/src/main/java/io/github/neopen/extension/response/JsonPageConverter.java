@@ -30,6 +30,7 @@ import java.util.Objects;
  * <p>本类不负责实体转换、数据库查询或 HTTP 请求处理。</p>
  *
  * @author neopen
+ * @since 0.1.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

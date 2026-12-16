@@ -32,6 +32,7 @@ import jakarta.persistence.PreUpdate;
  * 实体可能只记录当前值；需要精确的前后对比时，请先查询实体再修改。</p>
  *
  * @author neopen
+ * @since 0.6.0
  * @see AuditTrails
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>

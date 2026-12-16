@@ -43,6 +43,7 @@ import java.util.function.Supplier;
  * 可以为指定数据源作用域单独关闭租户过滤或固定租户。</p>
  *
  * @author neopen
+ * @since 0.6.0
  * @see TenantProvider
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>

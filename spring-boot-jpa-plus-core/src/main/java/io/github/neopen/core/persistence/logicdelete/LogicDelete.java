@@ -31,6 +31,7 @@ import java.lang.annotation.Target;
  * <p>该注解只对 JPA Criteria 查询生效，原生 SQL 查询需要自行处理。</p>
  *
  * @author neopen
+ * @since 0.4.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

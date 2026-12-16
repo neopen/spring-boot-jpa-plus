@@ -40,6 +40,7 @@ import java.lang.annotation.Target;
  * 相互独立，可以同时使用。</p>
  *
  * @author neopen
+ * @since 0.7.0
  * @see DataScopes#isIgnored()
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>

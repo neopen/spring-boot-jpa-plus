@@ -43,6 +43,7 @@ import java.util.concurrent.TimeUnit;
  * {@code 类名#方法名} 作为默认维度。</p>
  *
  * @author neopen
+ * @since 0.5.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

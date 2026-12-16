@@ -28,6 +28,7 @@ package io.github.neopen.core.persistence.condition;
  * @param second   区间结束值；仅 {@link ConditionOperator#BETWEEN} 使用
  *
  * @author neopen
+ * @since 0.4.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

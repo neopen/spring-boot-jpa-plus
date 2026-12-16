@@ -24,6 +24,7 @@ import java.util.List;
  * <p>使用项目统一的 {@link Json} 作为响应结构。</p>
  *
  * @author neopen
+ * @since 0.1.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

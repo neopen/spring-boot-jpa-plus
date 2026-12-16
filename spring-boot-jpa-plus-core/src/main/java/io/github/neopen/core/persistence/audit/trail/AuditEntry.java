@@ -29,6 +29,7 @@ import java.util.List;
  * @param actor      操作人
  * @param occurredAt 发生时间
  * @author neopen
+ * @since 0.6.0
  * @see AuditTrails
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>

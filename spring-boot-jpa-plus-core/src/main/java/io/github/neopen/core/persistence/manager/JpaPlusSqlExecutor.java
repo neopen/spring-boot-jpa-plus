@@ -44,6 +44,7 @@ import java.util.regex.Pattern;
  * 分页查询可自动派生 count SQL，也支持显式传入 count SQL。</p>
  *
  * @author neopen
+ * @since 0.1.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

@@ -24,6 +24,7 @@ import java.util.List;
  * 业务可以自定义实现以扩展数据库特有语法。</p>
  *
  * @author neopen
+ * @since 0.1.2
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

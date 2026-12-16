@@ -24,6 +24,7 @@ import java.util.Objects;
  * JPA Criteria 谓词。</p>
  *
  * @author neopen
+ * @since 0.9.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

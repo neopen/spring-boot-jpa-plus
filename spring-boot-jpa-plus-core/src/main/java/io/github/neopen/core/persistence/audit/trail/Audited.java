@@ -37,6 +37,7 @@ import java.lang.annotation.Target;
  * }</pre>
  *
  * @author neopen
+ * @since 0.6.0
  * @see AuditTrails
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>

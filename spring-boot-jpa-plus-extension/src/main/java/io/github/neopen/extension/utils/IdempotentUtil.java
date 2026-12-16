@@ -34,6 +34,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * 均基于本地内存实现，多实例部署时需要替换为分布式存储。</p>
  *
  * @author neopen
+ * @since 0.1.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */

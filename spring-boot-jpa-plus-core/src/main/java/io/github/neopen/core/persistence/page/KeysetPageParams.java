@@ -40,6 +40,7 @@ import org.springframework.data.domain.Sort;
  * 条件稳定表达。</p>
  *
  * @author neopen
+ * @since 0.8.0
  * @see KeysetCursor
  * @see KeysetPage
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>

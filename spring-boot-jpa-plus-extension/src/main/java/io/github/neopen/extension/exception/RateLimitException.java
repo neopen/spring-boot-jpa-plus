@@ -21,6 +21,7 @@ package io.github.neopen.extension.exception;
  * <p>业务代码可以统一捕获该异常并转换为接口响应。</p>
  *
  * @author neopen
+ * @since 0.5.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */
