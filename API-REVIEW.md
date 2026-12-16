@@ -16,7 +16,7 @@
 
 | 包 | 类型 |
 | --- | --- |
-| `persistence.logicdelete` | `LogicDelete`、`LogicDeletes` |
+| `persistence.logicdelete` | `LogicDelete`、`LogicDeleteCascade`、`LogicDeletes` |
 | `persistence.tenant` | `TenantId`、`TenantProvider`、`Tenants`、`IgnoreTenant` |
 | `persistence.datascope` | `DataPermissionProvider`、`DataRule`、`DataScopes`、`IgnoreDataScope` |
 | `persistence.audit` | `CreatedBy`、`CreatedAt`、`UpdatedBy`、`UpdatedAt`、`AuditorProvider`、`Audits` |
@@ -84,6 +84,7 @@
 | API-4 | `JpaPlusException` 语义未声明 | 难以判断捕获边界 | 在 javadoc 中固定为「实体元数据或类型转换失败」，参数错误仍用 `IllegalArgumentException` |
 | API-5 | `Json` 名称过于通用 | 通配导入易冲突 | 保持现状，文档提示按需导入 |
 | API-6 | ~~autoconfigure 包内 public 实现类较多~~（已解决：autoconfigure 的 11 个内部类型已补充 `@since` 与「内部实现，不承诺兼容」javadoc 标注） | 用户可能误用为 API | 已完成 |
+| API-7 | 0.9.0 新增公开注解 `LogicDeleteCascade` 用于声明逻辑删除级联（见 `persistence.logicdelete` 稳定 API） | 满足 1.0 前不新增公开类型的约束例外，已登记评审清单 | 已登记 |
 
 ## 0.8 已完成的一致性修正
 

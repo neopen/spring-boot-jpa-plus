@@ -376,6 +376,46 @@ int marked = LogicDeletes.deleteAll(entityManager, Order.class, orders);
 
 可通过 `LogicDeletes.setEnabled(false)` 或 `neopen.jpa.logic-delete.enabled=false` 全局关闭过滤，适用于必须读取已删除数据的维护任务。写侧删除不受该开关影响。
 
+#### 逻辑删除级联
+
+在父实体的关联字段上同时标注 `@LogicDeleteCascade` 与 `@OneToMany(mappedBy = ...)`（或 `@OneToOne(mappedBy = ...)`），父实体逻辑删除时会沿关联递归标记子实体：
+
+```java
+@Entity
+public class Order {
+
+    @Id
+    private Long id;
+
+    @LogicDelete
+    private Boolean deleted = Boolean.FALSE;
+
+    @OneToMany(mappedBy = "order")
+    @LogicDeleteCascade
+    private List<OrderItem> items;
+}
+
+@Entity
+public class OrderItem {
+
+    @Id
+    private Long id;
+
+    @ManyToOne
+    private Order order;
+
+    @LogicDelete
+    private Boolean deleted = Boolean.FALSE;
+}
+```
+
+```java
+// 删除订单，同时把订单项标记为已删除
+LogicDeletes.deleteById(entityManager, Order.class, 1L);
+```
+
+级联由 `LogicDeletes` 的写侧方法与 `JpaPlusSpecExecutor` 删除方法触发，按层递归并防止循环引用；子实体必须标注 `@LogicDelete`，关联缺少 `mappedBy` 或无法解析目标类型时抛出 `IllegalArgumentException`。级联更新直接执行 JPQL，不触发生命周期回调，也不追加租户与数据权限条件；返回值只统计当前实体受影响的行数。恢复父实体不会自动恢复子实体，需要时对子实体单独恢复。DAO 或仓库的物理删除不受该注解影响。
+
 ### Specification 执行器
 
 `JpaPlusSpecExecutor` 集中处理 `Specification` 查询的分页、计数、切片与 fetch 分页：

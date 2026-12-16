@@ -365,6 +365,46 @@ int marked = LogicDeletes.deleteAll(entityManager, Order.class, orders);
 
 Filtering can be disabled globally through `LogicDeletes.setEnabled(false)` or `neopen.jpa.logic-delete.enabled=false`, which is useful for maintenance jobs that must see deleted rows. Write-side deletion is not affected by the switch.
 
+#### Logic-delete cascade
+
+Annotate an inverse association on the parent with `@LogicDeleteCascade` together with `@OneToMany(mappedBy = ...)` (or `@OneToOne(mappedBy = ...)`) so logically deleting the parent also flags its children recursively:
+
+```java
+@Entity
+public class Order {
+
+    @Id
+    private Long id;
+
+    @LogicDelete
+    private Boolean deleted = Boolean.FALSE;
+
+    @OneToMany(mappedBy = "order")
+    @LogicDeleteCascade
+    private List<OrderItem> items;
+}
+
+@Entity
+public class OrderItem {
+
+    @Id
+    private Long id;
+
+    @ManyToOne
+    private Order order;
+
+    @LogicDelete
+    private Boolean deleted = Boolean.FALSE;
+}
+```
+
+```java
+// logically delete the order and cascade to its items
+LogicDeletes.deleteById(entityManager, Order.class, 1L);
+```
+
+Cascade runs through the write-side methods of `LogicDeletes` and the delete methods of `JpaPlusSpecExecutor`, recursing level by level while guarding against cycles. Children must declare `@LogicDelete`; invalid declarations (missing association annotation, blank `mappedBy`, unresolvable target type) fail with `IllegalArgumentException` on first scan. Cascade updates execute JPQL directly, skip lifecycle callbacks, and do not apply tenant or data-scope filters; the returned count covers the current entity only. Restoring a parent does not restore cascaded children automatically — restore them individually when needed. Physical deletes through DAOs or repositories are unaffected.
+
 ### Specification Executor
 
 `JpaPlusSpecExecutor` centralizes paging, counting, slicing, and fetch pagination for `Specification` queries:
