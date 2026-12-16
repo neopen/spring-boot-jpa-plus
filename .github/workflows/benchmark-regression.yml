@@ -44,18 +44,18 @@ jobs:
           java -jar spring-boot-jpa-plus-benchmarks/target/jpa-plus-benchmarks.jar
           FilterChainBenchmark
           -f 1 -wi 2 -i 3 -w 1s -r 1s
-          -rf json -rff target/benchmark-result.json
+          -rf json -rff spring-boot-jpa-plus-benchmarks/target/benchmark-result.json
 
       - name: 校验回归门槛
         run: >
           python3 spring-boot-jpa-plus-benchmarks/check-regression.py
           spring-boot-jpa-plus-benchmarks/regression-thresholds.json
-          target/benchmark-result.json
+          spring-boot-jpa-plus-benchmarks/target/benchmark-result.json
 
       - name: 上传基准结果
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-result
-          path: target/benchmark-result.json
+          path: spring-boot-jpa-plus-benchmarks/target/benchmark-result.json
           if-no-files-found: ignore
