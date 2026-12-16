@@ -49,6 +49,21 @@ public <S extends OrderVo> VoConverter<Order, S> baseVo(Order entity) {
 
 若代码直接调用了转换函数，将 `.setCommonVo(entity)` 改为 `.convert(entity)`。
 
+#### `query.QueryCondition` 重命名为 `QueryCriterion`
+
+`io.github.neopen.core.persistence.query.QueryCondition` 与注解 `io.github.neopen.core.persistence.condition.QueryCondition` 同名，通配导入时产生歧义。0.9.0 将 `query` 包中的值类重命名为 `QueryCriterion`，注解名保持不变。
+
+| 项 | 0.8.x | 0.9.0 |
+| --- | --- | --- |
+| 值类 | `io.github.neopen.core.persistence.query.QueryCondition` | `io.github.neopen.core.persistence.query.QueryCriterion` |
+| `QueryWrapper#getConditions()` 返回 | `List<QueryCondition>` | `List<QueryCriterion>` |
+
+只通过 `QueryWrapper` 的 `eq / like / between` 等链式方法构造条件、或只使用 `@QueryCondition` 注解的代码无需改动；直接引用该值类的代码替换导入与类型名即可。
+
+#### 移除 `MyLruCache`
+
+`io.github.neopen.extension.cache.MyLruCache` 与 `LRUCache` 功能重复且无内部使用，已直接移除，统一使用 `LRUCache`。两者此前均标注为内部实现，不承诺跨版本兼容。
+
 ## 0.8.1 (2026-12-11)
 
 0.8.1 是安全补丁版本：只升级依赖版本，不新增能力，也不改变任何公开 API、模块结构与 Maven 坐标。
