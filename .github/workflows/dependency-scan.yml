@@ -1,0 +1,36 @@
+name: Dependency Scan
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '**/pom.xml'
+      - '.github/workflows/dependency-scan.yml'
+  pull_request:
+    paths:
+      - '**/pom.xml'
+      - '.github/workflows/dependency-scan.yml'
+  schedule:
+    # 每周一 02:00 UTC 定时扫描，及时感知新披露的漏洞
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  osv-scanner:
+    name: OSV-Scanner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # OSV-Scanner 直接解析仓库内所有 pom.xml，并通过 deps.dev 解析传递依赖，
+      # 无需先执行 Maven 构建；发现漏洞时退出码非 0，任务失败。
+      # 说明：Maven 解析不支持 test 作用域依赖，测试依赖漏洞以本地依赖清单变更为准。
+      - name: Scan dependencies
+        uses: google/osv-scanner-action/osv-scanner-action@v2.7.1
+        with:
+          scan-args: |-
+            --recursive
+            ./
