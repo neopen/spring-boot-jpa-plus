@@ -77,6 +77,8 @@ public <S extends OrderVo> VoConverter<Order, S> baseVo(Order entity) {
 ### 文档
 
 - 全部主源码公开类型补充 `@since` 标注，按该类型首次发布的版本填写；`VoConverter`、`QueryCriterion` 由于 0.9.0 才启用新名称，记为 `0.9.0`
+- 新增 [MIGRATION.md](MIGRATION.md)，汇总 0.8.x → 0.9.0 迁移步骤；补充 1.0 弃用与移除政策
+- 新增基准回归门槛工作流，`FilterChainBenchmark` 超出阈值时 CI 失败
 
 ## 0.8.1 (2026-12-11)
 
