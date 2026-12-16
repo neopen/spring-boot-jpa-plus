@@ -27,7 +27,7 @@ import java.util.Objects;
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */
-public final class QueryCondition {
+public final class QueryCriterion {
 
     /** 实体字段名。 */
     private final String field;
@@ -50,7 +50,7 @@ public final class QueryCondition {
      * @throws IllegalArgumentException 字段为空白
      * @throws NullPointerException     操作符为 {@code null}
      */
-    public QueryCondition(
+    public QueryCriterion(
             String field,
             QueryOperator operator,
             Object value
@@ -68,7 +68,7 @@ public final class QueryCondition {
      * @throws IllegalArgumentException 字段为空白
      * @throws NullPointerException     操作符为 {@code null}
      */
-    public QueryCondition(
+    public QueryCriterion(
             String field,
             QueryOperator operator,
             Object value,

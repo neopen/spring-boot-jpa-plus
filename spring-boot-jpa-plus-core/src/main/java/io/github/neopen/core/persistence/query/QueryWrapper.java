@@ -40,7 +40,7 @@ public class QueryWrapper<T> {
     }
 
     /** 按添加顺序保存的查询条件。 */
-    private final List<QueryCondition> conditions =
+    private final List<QueryCriterion> conditions =
             new ArrayList<>();
 
     /**
@@ -211,7 +211,7 @@ public class QueryWrapper<T> {
             Object end
     ) {
         conditions.add(
-                new QueryCondition(
+                new QueryCriterion(
                         field,
                         QueryOperator.BETWEEN,
                         start,
@@ -255,7 +255,7 @@ public class QueryWrapper<T> {
             Object value
     ) {
         conditions.add(
-                new QueryCondition(field, operator, value)
+                new QueryCriterion(field, operator, value)
         );
         return this;
     }
@@ -274,7 +274,7 @@ public class QueryWrapper<T> {
      *
      * @return 当前条件的不可修改视图
      */
-    public List<QueryCondition> getConditions() {
+    public List<QueryCriterion> getConditions() {
         return Collections.unmodifiableList(conditions);
     }
 

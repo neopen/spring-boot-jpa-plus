@@ -77,7 +77,7 @@ public class JpaPlusQueryBuilder<T> {
             return cb.conjunction();
         }
 
-        List<QueryCondition> conditions =
+        List<QueryCriterion> conditions =
                 wrapper.getConditions();
 
         Predicate[] predicates = conditions.stream()
@@ -100,7 +100,7 @@ public class JpaPlusQueryBuilder<T> {
     private Predicate buildCondition(
             Root<T> root,
             CriteriaBuilder cb,
-            QueryCondition condition
+            QueryCriterion condition
     ) {
         validateField(condition.getField());
 
