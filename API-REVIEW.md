@@ -109,6 +109,7 @@
 
 - `core`、`autoconfigure`、`convert`、`extension` 在 `doclint=all` + `failOnWarnings=true` 下通过
 - 补齐隐式默认构造器的注释；静态工具类改为私有构造器，避免误实例化
+- 0.9.0 起 4 个库模块的 139 个主源码类型全部标注 `@since`（按首次发布版本填写，重命名后的 `VoConverter`、`QueryCriterion` 记为 0.9.0）
 
 ## 1.0 冻结规则草案
 

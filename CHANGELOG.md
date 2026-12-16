@@ -74,6 +74,10 @@ public <S extends OrderVo> VoConverter<Order, S> baseVo(Order entity) {
 
 新增 `.github/workflows/dependency-scan.yml`，在 `pom.xml` 变更、PR 及每周定时任务中扫描全部依赖传递链；Spring Framework 6.2.x 无开源修复版本的 3 个公告记录在 `osv-scanner.toml` 中，标注原因与复查日期。
 
+### 文档
+
+- 全部主源码公开类型补充 `@since` 标注，按该类型首次发布的版本填写；`VoConverter`、`QueryCriterion` 由于 0.9.0 才启用新名称，记为 `0.9.0`
+
 ## 0.8.1 (2026-12-11)
 
 0.8.1 是安全补丁版本：只升级依赖版本，不新增能力，也不改变任何公开 API、模块结构与 Maven 坐标。
