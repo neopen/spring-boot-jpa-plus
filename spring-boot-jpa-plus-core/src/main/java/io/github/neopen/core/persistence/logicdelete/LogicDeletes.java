@@ -18,14 +18,20 @@ package io.github.neopen.core.persistence.logicdelete;
 import io.github.neopen.core.exception.JpaPlusException;
 import io.github.neopen.core.scope.JpaPlusScope;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceUnitUtil;
 import jakarta.persistence.Query;
 import jakarta.persistence.metamodel.EntityType;
 import jakarta.persistence.metamodel.SingularAttribute;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -40,6 +46,10 @@ import java.util.concurrent.ConcurrentHashMap;
  *         SpecWrapper.create(Order.class).eq("status", "PAID")
  * );
  * }</pre>
+ *
+ * <p>写侧删除方法支持级联：父实体上通过 {@link LogicDeleteCascade}
+ * 声明关联字段后，删除父实体时会同步标记子表记录并向下递归。
+ * 恢复操作不会自动恢复被级联删除的子记录。</p>
  *
  * <p>注意：过滤只作用于 JPA Criteria 查询，原生 SQL 需要自行拼接
  * 逻辑删除条件。</p>
@@ -215,12 +225,16 @@ public final class LogicDeletes {
     /**
      * 按主键批量执行逻辑删除。
      *
+     * <p>实体声明了 {@link LogicDeleteCascade} 时，会沿关联字段
+     * 递归删除子实体记录；返回值只统计当前实体受影响的行数。</p>
+     *
      * @param entityManager 实体管理器
      * @param entityType    实体类型，必须标注 {@link LogicDelete}
      * @param ids           主键集合；为空时返回 0
      * @param <T>           实体类型
-     * @return 受影响的记录数
-     * @throws IllegalArgumentException 参数为空或实体未标注注解时抛出
+     * @return 当前实体受影响的记录数
+     * @throws IllegalArgumentException 参数为空、实体未标注注解或
+     *                                  级联定义非法时抛出
      */
     public static <T> int deleteAllById(
             EntityManager entityManager,
@@ -236,29 +250,33 @@ public final class LogicDeletes {
             return 0;
         }
 
-        String jpql = "update " + entityName(entityManager, entityType)
-                + " e set e." + metadata.fieldName() + " = true"
-                + " where e." + idAttributeName(entityManager, entityType)
-                + " in :ids";
+        int affected = updateDeletedFlag(
+                entityManager,
+                entityType,
+                metadata,
+                ids,
+                true
+        );
 
-        Query query = entityManager.createQuery(jpql);
-        query.setParameter("ids", ids);
+        cascadeDelete(entityManager, entityType, ids);
 
-        return query.executeUpdate();
+        return affected;
     }
 
     /**
      * 将实体标记为已删除。
      *
      * <p>要求实体处于托管状态，字段变更由持久化上下文在事务提交时
-     * 自动同步。</p>
+     * 自动同步。实体声明了 {@link LogicDeleteCascade} 时，会按实体
+     * 主键递归删除子实体记录。</p>
      *
      * @param entityManager 实体管理器
      * @param entityType    实体类型，必须标注 {@link LogicDelete}
      * @param entities      待删除实体；为空时返回 0
      * @param <T>           实体类型
      * @return 标记的实体数量
-     * @throws IllegalArgumentException 参数为空或实体未标注注解时抛出
+     * @throws IllegalArgumentException 参数为空、实体未标注注解或
+     *                                  级联定义非法时抛出
      * @throws JpaPlusException         字段写入失败时抛出
      */
     public static <T> int deleteAll(
@@ -293,6 +311,8 @@ public final class LogicDeletes {
 
             count++;
         }
+
+        cascadeDeletedEntities(entityManager, entityType, entities);
 
         return count;
     }
@@ -346,15 +366,13 @@ public final class LogicDeletes {
             return 0;
         }
 
-        String jpql = "update " + entityName(entityManager, entityType)
-                + " e set e." + metadata.fieldName() + " = false"
-                + " where e." + idAttributeName(entityManager, entityType)
-                + " in :ids";
-
-        Query query = entityManager.createQuery(jpql);
-        query.setParameter("ids", ids);
-
-        return query.executeUpdate();
+        return updateDeletedFlag(
+                entityManager,
+                entityType,
+                metadata,
+                ids,
+                false
+        );
     }
 
     /**
@@ -405,6 +423,217 @@ public final class LogicDeletes {
         }
 
         return count;
+    }
+
+    /**
+     * 执行逻辑删除标记的更新语句。
+     *
+     * @param entityManager 实体管理器
+     * @param entityType    实体类型
+     * @param metadata      逻辑删除元数据
+     * @param ids           主键集合
+     * @param deleted       是否标记为已删除
+     * @param <T>           实体类型
+     * @return 受影响的记录数
+     */
+    private static <T> int updateDeletedFlag(
+            EntityManager entityManager,
+            Class<T> entityType,
+            LogicDeleteMetadata metadata,
+            Collection<?> ids,
+            boolean deleted
+    ) {
+        String jpql = "update " + entityName(entityManager, entityType)
+                + " e set e." + metadata.fieldName() + " = " + deleted
+                + " where e." + idAttributeName(entityManager, entityType)
+                + " in :ids";
+
+        Query query = entityManager.createQuery(jpql);
+        query.setParameter("ids", ids);
+
+        return query.executeUpdate();
+    }
+
+    /**
+     * 对以实体列表删除的记录执行级联逻辑删除。
+     *
+     * @param entityManager 实体管理器
+     * @param entityType    父实体类型
+     * @param entities      已标记删除的实体集合
+     */
+    private static void cascadeDeletedEntities(
+            EntityManager entityManager,
+            Class<?> entityType,
+            Collection<?> entities
+    ) {
+        if (LogicDeleteCascadeMetadata.find(entityType).isEmpty()
+                || entityManager.getEntityManagerFactory() == null) {
+            return;
+        }
+
+        PersistenceUnitUtil unitUtil = entityManager
+                .getEntityManagerFactory()
+                .getPersistenceUnitUtil();
+
+        if (unitUtil == null) {
+            return;
+        }
+
+        List<Object> ids = new ArrayList<>();
+
+        for (Object entity : entities) {
+            if (entity == null) {
+                continue;
+            }
+
+            Object id = unitUtil.getIdentifier(entity);
+
+            if (id != null) {
+                ids.add(id);
+            }
+        }
+
+        cascadeDelete(entityManager, entityType, ids);
+    }
+
+    /**
+     * 沿级联声明递归标记子实体为已删除。
+     *
+     * @param entityManager 实体管理器
+     * @param parentType    父实体类型
+     * @param parentIds     已删除的父实体主键集合
+     */
+    private static void cascadeDelete(
+            EntityManager entityManager,
+            Class<?> parentType,
+            Collection<?> parentIds
+    ) {
+        if (parentIds == null || parentIds.isEmpty()) {
+            return;
+        }
+
+        List<LogicDeleteCascadeMetadata.Target> targets =
+                LogicDeleteCascadeMetadata.find(parentType);
+
+        if (targets.isEmpty()) {
+            return;
+        }
+
+        Map<Class<?>, Set<Object>> visited = new HashMap<>();
+        Set<Object> freshIds = markVisited(visited, parentType, parentIds);
+
+        cascadeChildren(
+                entityManager,
+                parentType,
+                freshIds,
+                targets,
+                visited
+        );
+    }
+
+    /**
+     * 查询并删除当前节点指向的子实体记录。
+     *
+     * @param entityManager 实体管理器
+     * @param parentType    当前父实体类型
+     * @param parentIds     当前已删除的主键集合
+     * @param targets       当前实体的级联目标
+     * @param visited       全局已处理的主键集合，用于防环
+     */
+    private static void cascadeChildren(
+            EntityManager entityManager,
+            Class<?> parentType,
+            Collection<?> parentIds,
+            List<LogicDeleteCascadeMetadata.Target> targets,
+            Map<Class<?>, Set<Object>> visited
+    ) {
+        if (parentIds == null || parentIds.isEmpty()) {
+            return;
+        }
+
+        String parentIdAttribute = idAttributeName(
+                entityManager,
+                parentType
+        );
+
+        for (LogicDeleteCascadeMetadata.Target target : targets) {
+            Class<?> childType = target.childType();
+            LogicDeleteMetadata childMetadata = requireMetadata(
+                    entityManager,
+                    childType
+            );
+
+            String jpql = "select c."
+                    + idAttributeName(entityManager, childType)
+                    + " from " + entityName(entityManager, childType)
+                    + " c where c." + target.mappedBy()
+                    + "." + parentIdAttribute + " in :ids";
+
+            Query query = entityManager.createQuery(jpql);
+            query.setParameter("ids", parentIds);
+
+            @SuppressWarnings("unchecked")
+            List<Object> childIds = query.getResultList();
+
+            if (childIds == null || childIds.isEmpty()) {
+                continue;
+            }
+
+            Set<Object> freshIds = markVisited(visited, childType, childIds);
+
+            if (freshIds.isEmpty()) {
+                continue;
+            }
+
+            updateDeletedFlag(
+                    entityManager,
+                    childType,
+                    childMetadata,
+                    freshIds,
+                    true
+            );
+
+            List<LogicDeleteCascadeMetadata.Target> childTargets =
+                    LogicDeleteCascadeMetadata.find(childType);
+
+            if (!childTargets.isEmpty()) {
+                cascadeChildren(
+                        entityManager,
+                        childType,
+                        freshIds,
+                        childTargets,
+                        visited
+                );
+            }
+        }
+    }
+
+    /**
+     * 记录已处理的实体主键，返回本次首次出现的主键。
+     *
+     * @param visited 已处理主键集合
+     * @param type    实体类型
+     * @param ids     待处理主键
+     * @return 首次出现的主键集合
+     */
+    private static Set<Object> markVisited(
+            Map<Class<?>, Set<Object>> visited,
+            Class<?> type,
+            Collection<?> ids
+    ) {
+        Set<Object> seen = visited.computeIfAbsent(
+                type,
+                key -> new HashSet<>()
+        );
+        Set<Object> fresh = new LinkedHashSet<>();
+
+        for (Object id : ids) {
+            if (id != null && seen.add(id)) {
+                fresh.add(id);
+            }
+        }
+
+        return fresh;
     }
 
     /**

@@ -18,6 +18,9 @@ package io.github.neopen.core.persistence.logicdelete;
 import io.github.neopen.core.persistence.spec.SpecWrapper;
 import io.github.neopen.core.scope.JpaPlusScope;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PersistenceUnitUtil;
 import jakarta.persistence.Query;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -31,16 +34,20 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -73,7 +80,7 @@ class LogicDeletesTest {
      */
     @Test
     void shouldDetectInheritedLogicDeleteField() {
-        assertThat(LogicDeletes.isLogicDeleted(Child.class)).isTrue();
+        assertThat(LogicDeletes.isLogicDeleted(InheritedChild.class)).isTrue();
     }
 
     /**
@@ -374,6 +381,318 @@ class LogicDeletesTest {
     }
 
     /**
+     * 验证按主键删除时会级联标记子实体。
+     */
+    @Test
+    void shouldCascadeDeleteChildren() {
+        Query updateParent = mockUpdateQuery(1);
+        Query selectChildren = mockSelectQuery(List.of(10L, 11L));
+        Query updateChildren = mockUpdateQuery(2);
+        EntityManager entityManager = mockCascadeEntityManager(
+                Map.of(
+                        "update SingleParent e set e.deleted = true"
+                                + " where e.id in :ids",
+                        updateParent,
+                        "select c.id from SingleChild c"
+                                + " where c.parent.id in :ids",
+                        selectChildren,
+                        "update SingleChild e set e.deleted = true"
+                                + " where e.id in :ids",
+                        updateChildren
+                ),
+                SingleParent.class,
+                SingleChild.class
+        );
+
+        int affected = LogicDeletes.deleteById(
+                entityManager,
+                SingleParent.class,
+                1L
+        );
+
+        assertThat(affected).isEqualTo(1);
+        verify(updateParent).setParameter("ids", List.of(1L));
+        verify(updateParent).executeUpdate();
+        verify(selectChildren).setParameter("ids", Set.of(1L));
+        verify(updateChildren).setParameter("ids", Set.of(10L, 11L));
+        verify(updateChildren).executeUpdate();
+    }
+
+    /**
+     * 验证级联删除会沿多级关联向下递归。
+     */
+    @Test
+    void shouldCascadeDeleteMultiLevel() {
+        Query updateParent = mockUpdateQuery(1);
+        Query selectChildren = mockSelectQuery(List.of(10L));
+        Query updateChildren = mockUpdateQuery(1);
+        Query selectGrandChildren = mockSelectQuery(List.of(100L));
+        Query updateGrandChildren = mockUpdateQuery(1);
+        EntityManager entityManager = mockCascadeEntityManager(
+                Map.of(
+                        "update CascadeParent e set e.deleted = true"
+                                + " where e.id in :ids",
+                        updateParent,
+                        "select c.id from CascadeChild c"
+                                + " where c.parent.id in :ids",
+                        selectChildren,
+                        "update CascadeChild e set e.deleted = true"
+                                + " where e.id in :ids",
+                        updateChildren,
+                        "select c.id from CascadeGrandChild c"
+                                + " where c.child.id in :ids",
+                        selectGrandChildren,
+                        "update CascadeGrandChild e set e.deleted = true"
+                                + " where e.id in :ids",
+                        updateGrandChildren
+                ),
+                CascadeParent.class,
+                CascadeChild.class,
+                CascadeGrandChild.class
+        );
+
+        LogicDeletes.deleteById(entityManager, CascadeParent.class, 1L);
+
+        verify(selectGrandChildren).setParameter("ids", Set.of(10L));
+        verify(updateGrandChildren).setParameter("ids", Set.of(100L));
+        verify(updateGrandChildren).executeUpdate();
+    }
+
+    /**
+     * 验证循环引用不会导致无限递归或重复更新。
+     */
+    @Test
+    void shouldStopCascadeOnCycle() {
+        Query updateA = mockUpdateQuery(1);
+        Query selectB = mockSelectQuery(List.of(2L));
+        Query updateB = mockUpdateQuery(1);
+        Query selectA = mockSelectQuery(List.of(1L));
+        EntityManager entityManager = mockCascadeEntityManager(
+                Map.of(
+                        "update CycleA e set e.deleted = true"
+                                + " where e.id in :ids",
+                        updateA,
+                        "select c.id from CycleB c"
+                                + " where c.a.id in :ids",
+                        selectB,
+                        "update CycleB e set e.deleted = true"
+                                + " where e.id in :ids",
+                        updateB,
+                        "select c.id from CycleA c"
+                                + " where c.b.id in :ids",
+                        selectA
+                ),
+                CycleA.class,
+                CycleB.class
+        );
+
+        LogicDeletes.deleteById(entityManager, CycleA.class, 1L);
+
+        verify(updateA, times(1)).executeUpdate();
+        verify(updateB, times(1)).executeUpdate();
+        verify(selectA).getResultList();
+    }
+
+    /**
+     * 验证按实体删除时会通过主键触发级联。
+     */
+    @Test
+    void shouldCascadeWhenDeletingEntities() {
+        Query updateChildren = mockUpdateQuery(1);
+        Query selectChildren = mockSelectQuery(List.of(10L));
+        EntityManager entityManager = mockCascadeEntityManager(
+                Map.of(
+                        "select c.id from SingleChild c"
+                                + " where c.parent.id in :ids",
+                        selectChildren,
+                        "update SingleChild e set e.deleted = true"
+                                + " where e.id in :ids",
+                        updateChildren
+                ),
+                SingleParent.class,
+                SingleChild.class
+        );
+        EntityManagerFactory factory = mock(EntityManagerFactory.class);
+        PersistenceUnitUtil unitUtil = mock(PersistenceUnitUtil.class);
+        SingleParent parent = new SingleParent();
+        parent.id = 1L;
+
+        when(entityManager.getEntityManagerFactory()).thenReturn(factory);
+        when(factory.getPersistenceUnitUtil()).thenReturn(unitUtil);
+        when(unitUtil.getIdentifier(parent)).thenReturn(1L);
+
+        int count = LogicDeletes.deleteAll(
+                entityManager,
+                SingleParent.class,
+                List.of(parent)
+        );
+
+        assertThat(count).isEqualTo(1);
+        assertThat(parent.deleted).isTrue();
+        verify(selectChildren).setParameter("ids", Set.of(1L));
+        verify(updateChildren).setParameter("ids", Set.of(10L));
+        verify(updateChildren).executeUpdate();
+    }
+
+    /**
+     * 验证子实体未标注逻辑删除注解时级联失败。
+     */
+    @Test
+    void shouldRejectCascadeChildWithoutLogicDelete() {
+        Query updateParent = mockUpdateQuery(1);
+        Query selectChildren = mockSelectQuery(List.of(10L));
+        EntityManager entityManager = mockCascadeEntityManager(
+                Map.of(
+                        "update PlainParent e set e.deleted = true"
+                                + " where e.id in :ids",
+                        updateParent,
+                        "select c.id from PlainChild c"
+                                + " where c.parent.id in :ids",
+                        selectChildren
+                ),
+                PlainParent.class,
+                PlainChild.class
+        );
+
+        assertThatThrownBy(
+                () -> LogicDeletes.deleteById(
+                        entityManager,
+                        PlainParent.class,
+                        1L
+                )
+        )
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("@LogicDelete is required");
+    }
+
+    /**
+     * 验证级联注解缺少关联映射时快速失败。
+     */
+    @Test
+    void shouldRejectCascadeWithoutAssociation() {
+        assertThatThrownBy(
+                () -> LogicDeleteCascadeMetadata.find(InvalidCascade.class)
+        )
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(
+                        "@LogicDeleteCascade requires @OneToMany or @OneToOne"
+                );
+    }
+
+    /**
+     * 验证级联注解缺少 mappedBy 时快速失败。
+     */
+    @Test
+    void shouldRejectCascadeWithoutMappedBy() {
+        assertThatThrownBy(
+                () -> LogicDeleteCascadeMetadata.find(
+                        MissingMappedByCascade.class
+                )
+        )
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(
+                        "@LogicDeleteCascade requires mappedBy"
+                );
+    }
+
+    /**
+     * 验证级联关联字段找不到子实体字段时快速失败。
+     */
+    @Test
+    void shouldRejectCascadeWithUnknownMappedByField() {
+        assertThatThrownBy(
+                () -> LogicDeleteCascadeMetadata.find(
+                        UnknownMappedByCascade.class
+                )
+        )
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(
+                        "@LogicDeleteCascade mappedBy field not found"
+                );
+    }
+
+    /**
+     * 验证无法解析子实体泛型时快速失败。
+     */
+    @Test
+    void shouldRejectCascadeWithRawCollection() {
+        assertThatThrownBy(
+                () -> LogicDeleteCascadeMetadata.find(RawCollectionCascade.class)
+        )
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(
+                        "@LogicDeleteCascade cannot resolve entity type"
+                );
+    }
+
+    /**
+     * 创建支持多实体元数据与按语句分派查询的模拟实体管理器。
+     *
+     * @param queries      JPQL 到模拟查询对象的映射
+     * @param entityTypes  参与测试的实体类型
+     * @return 实体管理器
+     */
+    private EntityManager mockCascadeEntityManager(
+            Map<String, Query> queries,
+            Class<?>... entityTypes
+    ) {
+        EntityManager entityManager = mock(EntityManager.class);
+        Metamodel metamodel = mock(Metamodel.class);
+
+        when(entityManager.getMetamodel()).thenReturn(metamodel);
+        when(entityManager.createQuery(anyString())).thenAnswer(
+                invocation -> queries.get(invocation.getArgument(0))
+        );
+
+        Map<Class<?>, EntityType<?>> types = new HashMap<>();
+
+        for (Class<?> entityType : entityTypes) {
+            EntityType<?> type = mock(EntityType.class);
+            SingularAttribute<?, ?> id = mock(SingularAttribute.class);
+
+            when(id.isId()).thenReturn(true);
+            when(id.getName()).thenReturn("id");
+            when(type.getName()).thenReturn(entityType.getSimpleName());
+            doReturn(Set.of(id)).when(type).getSingularAttributes();
+            types.put(entityType, type);
+        }
+
+        doAnswer(invocation -> types.get(invocation.getArgument(0)))
+                .when(metamodel)
+                .entity(any(Class.class));
+
+        return entityManager;
+    }
+
+    /**
+     * 模拟更新语句。
+     *
+     * @param affected 受影响行数
+     * @return 查询对象
+     */
+    private Query mockUpdateQuery(int affected) {
+        Query query = mock(Query.class);
+
+        when(query.executeUpdate()).thenReturn(affected);
+
+        return query;
+    }
+
+    /**
+     * 模拟查询语句。
+     *
+     * @param ids 查询返回的主键
+     * @return 查询对象
+     */
+    private Query mockSelectQuery(List<?> ids) {
+        Query query = mock(Query.class);
+
+        when(query.getResultList()).thenReturn(new java.util.ArrayList<>(ids));
+
+        return query;
+    }
+
+    /**
      * 创建带实体元数据的模拟实体管理器。
      *
      * @return 实体管理器
@@ -442,11 +761,11 @@ class LogicDeletesTest {
     }
 
     /** 逻辑删除字段定义在父类的实体。 */
-    private static class Child extends Parent {
+    private static class InheritedChild extends InheritedParent {
     }
 
     /** 逻辑删除字段定义在父类。 */
-    private static class Parent {
+    private static class InheritedParent {
 
         /** 是否已删除。 */
         @LogicDelete
@@ -459,5 +778,178 @@ class LogicDeletesTest {
         /** 是否已删除。 */
         @LogicDelete
         private String deleted;
+    }
+
+    /** 单层级联父实体。 */
+    private static class SingleParent {
+
+        /** 主键。 */
+        private Long id;
+
+        /** 是否已删除。 */
+        @LogicDelete
+        private Boolean deleted;
+
+        /** 子实体列表。 */
+        @OneToMany(mappedBy = "parent")
+        @LogicDeleteCascade
+        private List<SingleChild> children;
+    }
+
+    /** 单层级联子实体。 */
+    private static class SingleChild {
+
+        /** 父实体。 */
+        private SingleParent parent;
+
+        /** 是否已删除。 */
+        @LogicDelete
+        private Boolean deleted;
+    }
+
+    /** 级联删除父实体。 */
+    private static class CascadeParent {
+
+        /** 主键。 */
+        private Long id;
+
+        /** 是否已删除。 */
+        @LogicDelete
+        private Boolean deleted;
+
+        /** 子实体列表。 */
+        @OneToMany(mappedBy = "parent")
+        @LogicDeleteCascade
+        private List<CascadeChild> children;
+    }
+
+    /** 级联删除子实体。 */
+    private static class CascadeChild {
+
+        /** 主键。 */
+        private Long id;
+
+        /** 父实体。 */
+        private CascadeParent parent;
+
+        /** 是否已删除。 */
+        @LogicDelete
+        private Boolean deleted;
+
+        /** 孙实体列表。 */
+        @OneToMany(mappedBy = "child")
+        @LogicDeleteCascade
+        private List<CascadeGrandChild> grandChildren;
+    }
+
+    /** 级联删除孙实体。 */
+    private static class CascadeGrandChild {
+
+        /** 主键。 */
+        private Long id;
+
+        /** 父实体。 */
+        private CascadeChild child;
+
+        /** 是否已删除。 */
+        @LogicDelete
+        private Boolean deleted;
+    }
+
+    /** 循环引用实体 A。 */
+    private static class CycleA {
+
+        /** 主键。 */
+        private Long id;
+
+        /** 是否已删除。 */
+        @LogicDelete
+        private Boolean deleted;
+
+        /** 关联的 B 列表。 */
+        @OneToMany(mappedBy = "a")
+        @LogicDeleteCascade
+        private List<CycleB> bs;
+
+        /** 反向关联字段。 */
+        private CycleB b;
+    }
+
+    /** 循环引用实体 B。 */
+    private static class CycleB {
+
+        /** 主键。 */
+        private Long id;
+
+        /** 关联的 A。 */
+        private CycleA a;
+
+        /** 是否已删除。 */
+        @LogicDelete
+        private Boolean deleted;
+
+        /** 关联的 A 列表。 */
+        @OneToMany(mappedBy = "b")
+        @LogicDeleteCascade
+        private List<CycleA> as;
+    }
+
+    /** 父实体声明级联但子实体缺少逻辑删除字段。 */
+    private static class PlainParent {
+
+        /** 主键。 */
+        private Long id;
+
+        /** 是否已删除。 */
+        @LogicDelete
+        private Boolean deleted;
+
+        /** 子实体列表。 */
+        @OneToMany(mappedBy = "parent")
+        @LogicDeleteCascade
+        private List<PlainChild> children;
+    }
+
+    /** 未标注逻辑删除的子实体。 */
+    private static class PlainChild {
+
+        /** 父实体。 */
+        private PlainParent parent;
+    }
+
+    /** 级联注解未放在关联字段上。 */
+    private static class InvalidCascade {
+
+        /** 错误标注的字段。 */
+        @LogicDeleteCascade
+        private List<CascadeChild> children;
+    }
+
+    /** 级联关联缺少 mappedBy。 */
+    private static class MissingMappedByCascade {
+
+        /** 关联字段。 */
+        @OneToMany
+        @LogicDeleteCascade
+        private List<CascadeChild> children;
+    }
+
+    /** 级联关联的 mappedBy 指向不存在的字段。 */
+    private static class UnknownMappedByCascade {
+
+        /** 关联字段。 */
+        @OneToMany(mappedBy = "missing")
+        @LogicDeleteCascade
+        private List<CascadeChild> children;
+    }
+
+    /** 级联关联使用原始集合类型。 */
+    private static class RawCollectionCascade {
+
+        /** 关联字段。 */
+        @SuppressWarnings("rawtypes")
+        @OneToMany(mappedBy = "parent")
+        @LogicDeleteCascade
+        private List children;
     }
 }
