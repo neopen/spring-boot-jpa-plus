@@ -25,13 +25,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # OSV-Scanner 直接解析仓库内所有 pom.xml，并通过 deps.dev 解析传递依赖，
-      # 无需先执行 Maven 构建；发现漏洞时退出码非 0，任务失败。
+      # OSV-Scanner 直接解析仓库内所有 pom.xml 并解析传递依赖，无需先执行 Maven 构建；
+      # 发现漏洞时退出码非 0，任务失败。
+      # 使用 --data-source=native 通过 Maven Central 解析：deps.dev 数据源不会读取本地
+      # 多模块 POM，版本号升级后（尚未发布到 Central）会因找不到 reactor 内部模块而失败；
+      # native 数据源会先从本地发现的模块解析内部依赖，再回退到 Central。
       # 说明：Maven 解析不支持 test 作用域依赖，测试依赖漏洞以本地依赖清单变更为准。
       - name: Scan dependencies
         uses: google/osv-scanner-action/osv-scanner-action@v2.7.1
         with:
           scan-args: |-
             --recursive
+            --data-source=native
             --config=osv-scanner.toml
             ./
