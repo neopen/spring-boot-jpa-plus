@@ -71,7 +71,8 @@ public <S extends OrderVo> VoConverter<Order, S> baseVo(Order entity) {
 新增 `@LogicDeleteCascade` 注解，标注在父实体的 `@OneToMany(mappedBy = ...)` 或 `@OneToOne(mappedBy = ...)` 关联字段上，声明该关联指向的子实体应在父实体逻辑删除时同步标记删除。该注解已登记到 [API-REVIEW.md](API-REVIEW.md) 稳定 API 清单。
 
 - 通过 `LogicDeletes.deleteById`、`deleteAllById`、`deleteAll` 与 `JpaPlusSpecExecutor` 的删除方法触发，按 `mappedBy` 定位子实体关联字段并逐层递归
-- 循环引用与重复主键通过已访问集合去重；子实体必须标注 `@LogicDelete`，缺少关联注解、`mappedBy` 或无法解析子实体类型时在首次扫描抛出 `IllegalArgumentException`
+- 循环引用与重复主键通过已访问集合去重，级联查询只选取未删除的子记录，已删除子记录不会重复更新或重复向下级联
+- 首次扫描即校验级联声明：子实体必须标注 `@LogicDelete`，缺少关联注解、`mappedBy`、关联字段或无法解析子实体类型时抛出 `IllegalArgumentException`
 - 级联使用 JPQL 更新，不触发实体生命周期回调，不追加租户与数据权限条件；返回的受影响行数只统计当前实体
 - 恢复操作不会自动恢复被级联删除的子记录，需要时对子实体单独调用 `restoreById` / `restoreAllById`；物理删除不受影响
 - 示例工程新增 `/feature/cascade` 接口演示目录与文件的级联逻辑删除，并补充 H2 集成测试

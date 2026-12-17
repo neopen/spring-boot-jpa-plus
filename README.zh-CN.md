@@ -414,7 +414,7 @@ public class OrderItem {
 LogicDeletes.deleteById(entityManager, Order.class, 1L);
 ```
 
-级联由 `LogicDeletes` 的写侧方法与 `JpaPlusSpecExecutor` 删除方法触发，按层递归并防止循环引用；子实体必须标注 `@LogicDelete`，关联缺少 `mappedBy` 或无法解析目标类型时抛出 `IllegalArgumentException`。级联更新直接执行 JPQL，不触发生命周期回调，也不追加租户与数据权限条件；返回值只统计当前实体受影响的行数。恢复父实体不会自动恢复子实体，需要时对子实体单独恢复。DAO 或仓库的物理删除不受该注解影响。
+级联由 `LogicDeletes` 的写侧方法与 `JpaPlusSpecExecutor` 删除方法触发，按层递归并防止循环引用，已删除的子记录会被跳过，不会重复更新或重复向下级联。首次扫描即校验级联声明：子实体必须标注 `@LogicDelete`，关联缺少 `mappedBy`、`mappedBy` 指向的字段不存在或无法解析目标类型时抛出 `IllegalArgumentException`。级联更新直接执行 JPQL，不触发生命周期回调，也不追加租户与数据权限条件；返回值只统计当前实体受影响的行数。恢复父实体不会自动恢复子实体，需要时对子实体单独恢复。DAO 或仓库的物理删除不受该注解影响。
 
 ### Specification 执行器
 

@@ -403,7 +403,7 @@ public class OrderItem {
 LogicDeletes.deleteById(entityManager, Order.class, 1L);
 ```
 
-Cascade runs through the write-side methods of `LogicDeletes` and the delete methods of `JpaPlusSpecExecutor`, recursing level by level while guarding against cycles. Children must declare `@LogicDelete`; invalid declarations (missing association annotation, blank `mappedBy`, unresolvable target type) fail with `IllegalArgumentException` on first scan. Cascade updates execute JPQL directly, skip lifecycle callbacks, and do not apply tenant or data-scope filters; the returned count covers the current entity only. Restoring a parent does not restore cascaded children automatically — restore them individually when needed. Physical deletes through DAOs or repositories are unaffected.
+Cascade runs through the write-side methods of `LogicDeletes` and the delete methods of `JpaPlusSpecExecutor`, recursing level by level while guarding against cycles; already-deleted children are skipped and neither re-updated nor traversed again. Declarations are validated on first scan: children must declare `@LogicDelete`, and invalid declarations (missing association annotation, blank `mappedBy`, missing `mappedBy` field, unresolvable target type) fail with `IllegalArgumentException`. Cascade updates execute JPQL directly, skip lifecycle callbacks, and do not apply tenant or data-scope filters; the returned count covers the current entity only. Restoring a parent does not restore cascaded children automatically — restore them individually when needed. Physical deletes through DAOs or repositories are unaffected.
 
 ### Specification Executor
 
