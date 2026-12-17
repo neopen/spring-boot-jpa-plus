@@ -567,7 +567,8 @@ public final class LogicDeletes {
                     + idAttributeName(entityManager, childType)
                     + " from " + entityName(entityManager, childType)
                     + " c where c." + target.mappedBy()
-                    + "." + parentIdAttribute + " in :ids";
+                    + "." + parentIdAttribute + " in :ids"
+                    + " and c." + childMetadata.fieldName() + " = false";
 
             Query query = entityManager.createQuery(jpql);
             query.setParameter("ids", parentIds);

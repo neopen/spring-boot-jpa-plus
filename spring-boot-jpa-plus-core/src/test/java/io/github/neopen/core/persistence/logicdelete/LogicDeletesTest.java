@@ -394,7 +394,7 @@ class LogicDeletesTest {
                                 + " where e.id in :ids",
                         updateParent,
                         "select c.id from SingleChild c"
-                                + " where c.parent.id in :ids",
+                                + " where c.parent.id in :ids and c.deleted = false",
                         selectChildren,
                         "update SingleChild e set e.deleted = true"
                                 + " where e.id in :ids",
@@ -434,13 +434,13 @@ class LogicDeletesTest {
                                 + " where e.id in :ids",
                         updateParent,
                         "select c.id from CascadeChild c"
-                                + " where c.parent.id in :ids",
+                                + " where c.parent.id in :ids and c.deleted = false",
                         selectChildren,
                         "update CascadeChild e set e.deleted = true"
                                 + " where e.id in :ids",
                         updateChildren,
                         "select c.id from CascadeGrandChild c"
-                                + " where c.child.id in :ids",
+                                + " where c.child.id in :ids and c.deleted = false",
                         selectGrandChildren,
                         "update CascadeGrandChild e set e.deleted = true"
                                 + " where e.id in :ids",
@@ -473,13 +473,13 @@ class LogicDeletesTest {
                                 + " where e.id in :ids",
                         updateA,
                         "select c.id from CycleB c"
-                                + " where c.a.id in :ids",
+                                + " where c.a.id in :ids and c.deleted = false",
                         selectB,
                         "update CycleB e set e.deleted = true"
                                 + " where e.id in :ids",
                         updateB,
                         "select c.id from CycleA c"
-                                + " where c.b.id in :ids",
+                                + " where c.b.id in :ids and c.deleted = false",
                         selectA
                 ),
                 CycleA.class,
@@ -503,7 +503,7 @@ class LogicDeletesTest {
         EntityManager entityManager = mockCascadeEntityManager(
                 Map.of(
                         "select c.id from SingleChild c"
-                                + " where c.parent.id in :ids",
+                                + " where c.parent.id in :ids and c.deleted = false",
                         selectChildren,
                         "update SingleChild e set e.deleted = true"
                                 + " where e.id in :ids",
@@ -547,7 +547,7 @@ class LogicDeletesTest {
                                 + " where e.id in :ids",
                         updateParent,
                         "select c.id from PlainChild c"
-                                + " where c.parent.id in :ids",
+                                + " where c.parent.id in :ids and c.deleted = false",
                         selectChildren
                 ),
                 PlainParent.class,

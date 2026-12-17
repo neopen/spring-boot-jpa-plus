@@ -92,7 +92,8 @@ final class LogicDeleteCascadeMetadata {
      * @param field      级联字段
      * @return 级联目标
      * @throws IllegalArgumentException 字段未声明支持的关联注解、
-     *                                  缺少 {@code mappedBy} 或无法解析子实体时抛出
+     *                                  缺少 {@code mappedBy}、无法解析子实体
+     *                                  或子实体未标注 {@link LogicDelete} 时抛出
      */
     private static Target resolve(Class<?> entityType, Field field) {
         OneToMany oneToMany = field.getAnnotation(OneToMany.class);
@@ -125,6 +126,13 @@ final class LogicDeleteCascadeMetadata {
             throw new IllegalArgumentException(
                     "@LogicDeleteCascade mappedBy field not found: "
                             + childType.getName() + "#" + mappedBy
+            );
+        }
+
+        if (LogicDeleteMetadata.find(childType).isEmpty()) {
+            throw new IllegalArgumentException(
+                    "@LogicDelete is required for cascade target: "
+                            + childType.getName()
             );
         }
 
