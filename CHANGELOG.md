@@ -7,7 +7,19 @@
 
 ------
 
-## 未发布 (0.9.0)
+## 0.9.0 (2026-12-17)
+
+0.9.0 是 1.0 之前的最后一个功能与质量版本：完成 3 处类型重命名/移除，新增逻辑删除级联，补齐 `@since` 标注、迁移说明、弃用政策与基准回归门槛，并修复 Tomcat 制品版本覆盖。包含不兼容变更，升级前请阅读 [MIGRATION.md](MIGRATION.md)。
+
+### 依赖坐标
+
+```xml
+<dependency>
+    <groupId>io.github.neopen</groupId>
+    <artifactId>spring-boot-jpa-plus-starter</artifactId>
+    <version>0.9.0</version>
+</dependency>
+```
 
 ### 不兼容变更
 

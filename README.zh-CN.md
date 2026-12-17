@@ -107,10 +107,10 @@ spring-boot-jpa-plus
 
 将 `${version}` 替换为需要使用的发布版本。
 
-> **版本说明**：本文档描述 **0.8.1** 版本能力，与 Maven 正式发布版本一致。
-> 0.8.1 为安全补丁版本，能力与 0.8.0 相同，包含多租户、数据权限、变更历史、动态数据源、
-> 过滤跳过、流式查询、JDBC 批量、指标监控、异步审计，以及游标分页、流式分批与跨线程上下文传播。
-> 修复的依赖漏洞见 [CHANGELOG](CHANGELOG.md#081-2026-12-11)。详情见[版本发布页](https://jpa.helpenx.com/version)。
+> **版本说明**：本文档描述 **0.9.0** 版本能力，与 Maven 正式发布版本一致。
+> 0.9.0 在 0.8.x 基础上新增逻辑删除级联，补齐 `@since` 标注、基准回归门槛与 API 清理
+> （`VoConverter`、`QueryCriterion`）。包含不兼容重命名，升级前请阅读 [MIGRATION.md](MIGRATION.md)。
+> 完整变更见 [CHANGELOG](CHANGELOG.md#090-2026-12-17)，详情见[版本发布页](https://jpa.helpenx.com/version)。
 
 ## 快速开始
 

@@ -6,11 +6,11 @@
 
 | 项 | 当前状态 |
 | --- | --- |
-| 代码版本 | `0.8.1`（`main` 分支，已发布） |
-| Maven 已发布版本 | `0.8.1`（0.5 / 0.6 / 0.7 / 0.8 / 0.8.1 均已对外发布） |
+| 代码版本 | `0.9.0`（`main` 分支，已发布） |
+| Maven 已发布版本 | `0.9.0`（0.5 / 0.6 / 0.7 / 0.8 / 0.8.1 / 0.9.0 均已对外发布） |
 | 模块 | core / autoconfigure / convert / starter / extension / examples |
 | 技术基线 | JDK 17、Spring Boot 3.5.16、Hibernate 6.6.x |
-| 测试 | 主工程 437 个单元与集成测试（MySQL / PostgreSQL 用例需 Docker，无 Docker 时跳过 10 个），示例工程 47 个测试，全量构建通过 |
+| 测试 | 主工程 446 个单元与集成测试（MySQL / PostgreSQL 用例需 Docker，无 Docker 时跳过 10 个），示例工程 50 个测试，全量构建通过 |
 | 文档 | 中英文 VitePress 站点，构建通过 |
 | 发布链路 | `.github/workflows/publish-maven.yml`（打 `v*` 标签触发 Central + GitHub Packages + Release） |
 | 文档发布 | `.github/workflows/deploy-docs.yml` |
@@ -20,7 +20,7 @@
 **结论：先 0.8，再按反馈决定是否需要 0.9，最后进入 1.0。**
 
 - 0.8 定位为「首个功能完整版本」，整合 0.5–0.7 的累积能力，并交付游标分页、流式分批与上下文传播，用于收集真实使用反馈。
-- 0.9 作为反馈驱动的增强与质量版本，不引入破坏性变更；是否发布视 0.8 的使用反馈决定。
+- 0.9 作为反馈驱动的增强与质量版本，仅包含 3 处已记录迁移方式的 API 清理（`VoConverter`、`QueryCriterion`、移除 `MyLruCache`），其余均为新增与质量项。
 - 1.0 表示 API 冻结与兼容性承诺，必须满足下文「1.0 进入条件」后才能发布。
 
 不在 0.8 直接跳到 1.0 的原因：
@@ -172,6 +172,18 @@ P3 进展（2026-11-22）：
 | 分批 `clear` 影响业务事务内的实体状态 | 仅在回调作用域内 `clear`，文档明确事务与缓存语义 |
 | 上下文传播遗漏新的 ThreadLocal | 统一收敛到 `JpaPlusContext`，新增上下文必须登记 |
 | 线程池复用导致上下文泄漏 | `finally` 恢复快照，补充并发测试 |
+
+## 0.9 范围（已交付）
+
+0.9.0 已完成，完整变更见 [CHANGELOG.md](CHANGELOG.md#090-2026-12-17)，升级步骤见 [MIGRATION.md](MIGRATION.md)。
+
+| 类别 | 交付内容 |
+| --- | --- |
+| API 清理 | `BaseVoCommom` → `VoConverter`（方法 `convert`）、`query.QueryCondition` → `QueryCriterion`、移除 `MyLruCache` |
+| 新增能力 | `@LogicDeleteCascade` 逻辑删除级联，支持多层递归、循环去重与跳过已删除子记录 |
+| 质量门禁 | 全部主源码类型补齐 `@since`；新增 OSV-Scanner 依赖漏洞扫描与 `FilterChainBenchmark` 基准回归门槛工作流 |
+| 文档与政策 | `MIGRATION.md`（0.8.x → 0.9.0）、`API-REVIEW.md` 1.0 弃用与移除政策、内部类型标注 |
+| 安全修复 | 补充 `tomcat-embed-core` / `tomcat-embed-websocket` 版本覆盖至 10.1.63 |
 
 ## 1.0 进入条件
 
