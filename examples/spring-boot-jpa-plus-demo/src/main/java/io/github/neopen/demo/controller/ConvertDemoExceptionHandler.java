@@ -16,7 +16,7 @@
 package io.github.neopen.demo.controller;
 
 import io.github.neopen.core.exception.JpaPlusException;
-import io.github.neopen.extension.response.Json;
+import io.github.neopen.extension.response.JsonResult;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -40,7 +40,7 @@ public class ConvertDemoExceptionHandler {
      * @return 错误响应
      */
     @ExceptionHandler(JpaPlusException.class)
-    public Json<Void> handle(JpaPlusException ex) {
-        return Json.getError(ex.getMessage());
+    public JsonResult<Void> handle(JpaPlusException ex) {
+        return JsonResult.getError(ex.getMessage());
     }
 }

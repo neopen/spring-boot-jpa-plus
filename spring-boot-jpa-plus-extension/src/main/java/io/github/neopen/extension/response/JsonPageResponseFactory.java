@@ -38,7 +38,7 @@ public interface JsonPageResponseFactory {
      * @param total 总记录数，不能小于 0
      * @return JSON 分页成功响应
      */
-    <V> Json<List<V>> create(
+    <V> JsonResult<List<V>> create(
             List<V> data,
             long total
     );

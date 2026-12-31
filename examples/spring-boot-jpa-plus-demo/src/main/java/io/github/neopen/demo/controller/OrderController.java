@@ -20,7 +20,7 @@ import io.github.neopen.demo.bean.param.OrderQueryParam;
 import io.github.neopen.demo.bean.vo.OrderVo;
 import io.github.neopen.demo.service.OrderService;
 import io.github.neopen.extension.annotation.SysControllerLog;
-import io.github.neopen.extension.response.Json;
+import io.github.neopen.extension.response.JsonResult;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -82,8 +82,8 @@ public class OrderController implements BaseController<OrderQueryParam, OrderVo>
     @PostMapping
     @ApiOperation("订单新增")
     @SysControllerLog("订单新增")
-    public Json<OrderVo> addOrder(@RequestBody OrderParam param) throws Exception {
-        return Json.getSucc(orderJpaService.add(param));
+    public JsonResult<OrderVo> addOrder(@RequestBody OrderParam param) throws Exception {
+        return JsonResult.getSucc(orderJpaService.add(param));
     }
 
     /**
@@ -95,26 +95,26 @@ public class OrderController implements BaseController<OrderQueryParam, OrderVo>
     @GetMapping
     @ApiOperation("随机生成订单")
     @SysControllerLog("随机生成订单")
-    public Json<OrderVo> generateOrder() throws Exception {
-        return Json.getSucc(orderJpaService.generateOrder());
+    public JsonResult<OrderVo> generateOrder() throws Exception {
+        return JsonResult.getSucc(orderJpaService.generateOrder());
     }
 
     /** {@inheritDoc} */
     @Override
-    public Json<List<OrderVo>> getPage(OrderQueryParam param) throws Exception {
+    public JsonResult<List<OrderVo>> getPage(OrderQueryParam param) throws Exception {
         return orderJpaService.getPage(param);
     }
 
     /** {@inheritDoc} */
     @Override
-    public Json<List<OrderVo>> getList(OrderQueryParam param) throws Exception {
+    public JsonResult<List<OrderVo>> getList(OrderQueryParam param) throws Exception {
         return orderJpaService.getList(param);
     }
 
     /** {@inheritDoc} */
     @Override
-    public Json<OrderVo> getDetail(Object orderNo) throws Exception {
-        return Json.getSucc(orderJpaService.getDetail(orderNo.toString()));
+    public JsonResult<OrderVo> getDetail(Object orderNo) throws Exception {
+        return JsonResult.getSucc(orderJpaService.getDetail(orderNo.toString()));
     }
 
     /**
@@ -127,7 +127,7 @@ public class OrderController implements BaseController<OrderQueryParam, OrderVo>
     @GetMapping("/hql/page")
     @ApiOperation("HQL 分页列表")
     @SysControllerLog("HQL 分页列表")
-    public Json<List<OrderVo>> getHqlPage(OrderQueryParam param) throws Exception {
+    public JsonResult<List<OrderVo>> getHqlPage(OrderQueryParam param) throws Exception {
         return orderHqlService.getPage(param);
     }
 
@@ -141,7 +141,7 @@ public class OrderController implements BaseController<OrderQueryParam, OrderVo>
     @GetMapping("/hql/list")
     @ApiOperation("HQL 所有列表")
     @SysControllerLog("HQL 所有列表")
-    public Json<List<OrderVo>> getHqlList(OrderQueryParam param) throws Exception {
+    public JsonResult<List<OrderVo>> getHqlList(OrderQueryParam param) throws Exception {
         return orderHqlService.getList(param);
     }
 
@@ -155,8 +155,8 @@ public class OrderController implements BaseController<OrderQueryParam, OrderVo>
     @GetMapping("/hql/{orderNo}")
     @ApiOperation("HQL 详情")
     @SysControllerLog("HQL 详情")
-    public Json<OrderVo> getHqlDetail(@PathVariable("orderNo") String orderNo) throws Exception {
-        return Json.getSucc(orderHqlService.getDetail(orderNo));
+    public JsonResult<OrderVo> getHqlDetail(@PathVariable("orderNo") String orderNo) throws Exception {
+        return JsonResult.getSucc(orderHqlService.getDetail(orderNo));
     }
 
     /**
@@ -169,7 +169,7 @@ public class OrderController implements BaseController<OrderQueryParam, OrderVo>
     @GetMapping("/sql/page")
     @ApiOperation("SQL 分页列表")
     @SysControllerLog("SQL 分页列表")
-    public Json<List<OrderVo>> getSqlPage(OrderQueryParam param) throws Exception {
+    public JsonResult<List<OrderVo>> getSqlPage(OrderQueryParam param) throws Exception {
         return orderSqlService.getPage(param);
     }
 
@@ -183,7 +183,7 @@ public class OrderController implements BaseController<OrderQueryParam, OrderVo>
     @GetMapping("/sql/list")
     @ApiOperation("SQL 所有列表")
     @SysControllerLog("SQL 所有列表")
-    public Json<List<OrderVo>> getSqlList(OrderQueryParam param) throws Exception {
+    public JsonResult<List<OrderVo>> getSqlList(OrderQueryParam param) throws Exception {
         return orderSqlService.getList(param);
     }
 
@@ -197,7 +197,7 @@ public class OrderController implements BaseController<OrderQueryParam, OrderVo>
     @GetMapping("/sql/{orderNo}")
     @ApiOperation("SQL 详情")
     @SysControllerLog("SQL 详情")
-    public Json<OrderVo> getSqlDetail(@PathVariable("orderNo") String orderNo) throws Exception {
-        return Json.getSucc(orderSqlService.getDetail(orderNo));
+    public JsonResult<OrderVo> getSqlDetail(@PathVariable("orderNo") String orderNo) throws Exception {
+        return JsonResult.getSucc(orderSqlService.getDetail(orderNo));
     }
 }

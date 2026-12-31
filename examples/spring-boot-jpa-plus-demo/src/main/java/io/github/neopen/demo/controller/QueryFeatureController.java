@@ -20,7 +20,7 @@ import io.github.neopen.demo.bean.vo.OrderSummaryVo;
 import io.github.neopen.demo.service.CustomerSecretService;
 import io.github.neopen.demo.service.QueryFeatureService;
 import io.github.neopen.extension.annotation.SysControllerLog;
-import io.github.neopen.extension.response.Json;
+import io.github.neopen.extension.response.JsonResult;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -78,7 +78,7 @@ public class QueryFeatureController {
     @GetMapping("/page")
     @ApiOperation("PageParams 分页查询")
     @SysControllerLog("PageParams 分页查询")
-    public Json<List<OrderSummaryVo>> getPage(
+    public JsonResult<List<OrderSummaryVo>> getPage(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false) String sort,
@@ -91,7 +91,7 @@ public class QueryFeatureController {
                 orderNo
         );
 
-        return Json.getSucc(result.getContent(), result.getTotalElements());
+        return JsonResult.getSucc(result.getContent(), result.getTotalElements());
     }
 
     /**
@@ -102,8 +102,8 @@ public class QueryFeatureController {
     @GetMapping("/union")
     @ApiOperation("union 合并查询")
     @SysControllerLog("union 合并查询")
-    public Json<List<OrderSummaryVo>> getUnion() {
-        return Json.getSuccs(queryFeatureService.getPaidAndCancelled());
+    public JsonResult<List<OrderSummaryVo>> getUnion() {
+        return JsonResult.getSuccs(queryFeatureService.getPaidAndCancelled());
     }
 
     /**
@@ -115,10 +115,10 @@ public class QueryFeatureController {
     @GetMapping("/scope")
     @ApiOperation("数据源作用域查询")
     @SysControllerLog("数据源作用域查询")
-    public Json<List<OrderSummaryVo>> getScopedList(
+    public JsonResult<List<OrderSummaryVo>> getScopedList(
             @RequestParam(required = false) String orderNo
     ) {
-        return Json.getSuccs(
+        return JsonResult.getSuccs(
                 queryFeatureService.listIncludingDeleted(orderNo)
         );
     }
@@ -132,10 +132,10 @@ public class QueryFeatureController {
     @GetMapping("/stream")
     @ApiOperation("流式查询")
     @SysControllerLog("流式查询")
-    public Json<List<OrderSummaryVo>> stream(
+    public JsonResult<List<OrderSummaryVo>> stream(
             @RequestParam(required = false) String orderNo
     ) {
-        return Json.getSuccs(
+        return JsonResult.getSuccs(
                 queryFeatureService.streamSummaries(orderNo)
         );
     }
@@ -151,12 +151,12 @@ public class QueryFeatureController {
     @PostMapping("/secret")
     @ApiOperation("加密字段写入")
     @SysControllerLog("加密字段写入")
-    public Json<CustomerSecret> saveSecret(
+    public JsonResult<CustomerSecret> saveSecret(
             @RequestParam String customerNo,
             @RequestParam String idCard,
             @RequestParam String phone
     ) {
-        return Json.getSucc(
+        return JsonResult.getSucc(
                 customerSecretService.save(customerNo, idCard, phone)
         );
     }
@@ -170,9 +170,9 @@ public class QueryFeatureController {
     @GetMapping("/secret")
     @ApiOperation("确定性加密查询")
     @SysControllerLog("确定性加密查询")
-    public Json<List<CustomerSecret>> getSecretByPhone(
+    public JsonResult<List<CustomerSecret>> getSecretByPhone(
             @RequestParam String phone
     ) {
-        return Json.getSuccs(customerSecretService.findByPhone(phone));
+        return JsonResult.getSuccs(customerSecretService.findByPhone(phone));
     }
 }

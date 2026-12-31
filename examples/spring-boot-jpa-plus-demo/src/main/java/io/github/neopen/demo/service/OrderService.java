@@ -19,7 +19,7 @@ package io.github.neopen.demo.service;
 import io.github.neopen.demo.bean.param.OrderParam;
 import io.github.neopen.demo.bean.param.OrderQueryParam;
 import io.github.neopen.demo.bean.vo.OrderVo;
-import io.github.neopen.extension.response.Json;
+import io.github.neopen.extension.response.JsonResult;
 
 import java.util.List;
 
@@ -65,7 +65,7 @@ public interface OrderService {
      * @return 订单分页响应
      * @throws Exception 查询或转换失败时抛出
      */
-    Json<List<OrderVo>> getPage(OrderQueryParam param) throws Exception;
+    JsonResult<List<OrderVo>> getPage(OrderQueryParam param) throws Exception;
 
     /**
      * 获取符合条件的全部订单。
@@ -74,5 +74,5 @@ public interface OrderService {
      * @return 订单列表响应
      * @throws Exception 查询或转换失败时抛出
      */
-    Json<List<OrderVo>> getList(OrderQueryParam param) throws Exception;
+    JsonResult<List<OrderVo>> getList(OrderQueryParam param) throws Exception;
 }

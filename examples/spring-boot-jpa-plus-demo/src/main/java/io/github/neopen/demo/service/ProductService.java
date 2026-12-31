@@ -19,7 +19,7 @@ import io.github.neopen.demo.bean.param.ProductParam;
 import io.github.neopen.demo.bean.param.ProductQueryParam;
 import io.github.neopen.demo.bean.vo.ProductStockSummaryVo;
 import io.github.neopen.demo.bean.vo.ProductVo;
-import io.github.neopen.extension.response.Json;
+import io.github.neopen.extension.response.JsonResult;
 
 import java.util.Collection;
 import java.util.List;
@@ -76,7 +76,7 @@ public interface ProductService {
      * @return 商品分页响应
      * @throws Exception 查询或转换失败时抛出
      */
-    Json<List<ProductVo>> getPage(ProductQueryParam param) throws Exception;
+    JsonResult<List<ProductVo>> getPage(ProductQueryParam param) throws Exception;
 
     /**
      * 查询符合条件的全部商品。
@@ -85,7 +85,7 @@ public interface ProductService {
      * @return 商品列表响应
      * @throws Exception 查询或转换失败时抛出
      */
-    Json<List<ProductVo>> getList(ProductQueryParam param) throws Exception;
+    JsonResult<List<ProductVo>> getList(ProductQueryParam param) throws Exception;
 
     /**
      * 查询库存低于安全库存的商品。

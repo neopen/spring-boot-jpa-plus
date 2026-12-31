@@ -22,7 +22,7 @@ import io.github.neopen.demo.bean.vo.ProductStockSummaryVo;
 import io.github.neopen.demo.bean.vo.ProductVo;
 import io.github.neopen.demo.service.ProductService;
 import io.github.neopen.extension.annotation.SysControllerLog;
-import io.github.neopen.extension.response.Json;
+import io.github.neopen.extension.response.JsonResult;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -86,8 +86,8 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @PostMapping
     @ApiOperation("商品新增")
     @SysControllerLog("商品新增")
-    public Json<ProductVo> addProduct(@RequestBody ProductParam param) throws Exception {
-        return Json.getSucc(productJpaService.add(param));
+    public JsonResult<ProductVo> addProduct(@RequestBody ProductParam param) throws Exception {
+        return JsonResult.getSucc(productJpaService.add(param));
     }
 
     /**
@@ -101,11 +101,11 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @PutMapping("/{id}")
     @ApiOperation("商品编辑")
     @SysControllerLog("商品编辑")
-    public Json<ProductVo> updateProduct(
+    public JsonResult<ProductVo> updateProduct(
             @PathVariable("id") Long id,
             @RequestBody ProductParam param
     ) throws Exception {
-        return Json.getSucc(productJpaService.update(id, param));
+        return JsonResult.getSucc(productJpaService.update(id, param));
     }
 
     /**
@@ -117,10 +117,10 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @DeleteMapping("/{id}")
     @ApiOperation("商品删除")
     @SysControllerLog("商品删除")
-    public Json<Boolean> deleteProduct(@PathVariable("id") Long id) {
+    public JsonResult<Boolean> deleteProduct(@PathVariable("id") Long id) {
         productJpaService.delete(id);
 
-        return Json.getSucc(Boolean.TRUE);
+        return JsonResult.getSucc(Boolean.TRUE);
     }
 
     /**
@@ -132,8 +132,8 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @GetMapping("/low-stock")
     @ApiOperation("低库存商品")
     @SysControllerLog("低库存商品")
-    public Json<List<ProductVo>> getLowStockProducts() throws Exception {
-        return Json.getSuccs(productJpaService.getLowStockProducts());
+    public JsonResult<List<ProductVo>> getLowStockProducts() throws Exception {
+        return JsonResult.getSuccs(productJpaService.getLowStockProducts());
     }
 
     /**
@@ -144,8 +144,8 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @GetMapping("/stock-summary")
     @ApiOperation("库存状态统计")
     @SysControllerLog("库存状态统计")
-    public Json<List<ProductStockSummaryVo>> getStockSummary() {
-        return Json.getSuccs(productJpaService.getStockSummary());
+    public JsonResult<List<ProductStockSummaryVo>> getStockSummary() {
+        return JsonResult.getSuccs(productJpaService.getStockSummary());
     }
 
     /**
@@ -157,28 +157,28 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @PostMapping("/restock")
     @ApiOperation("商品批量补货")
     @SysControllerLog("商品批量补货")
-    public Json<Integer> restock(@RequestBody ProductRestockParam param) {
-        return Json.getSucc(
+    public JsonResult<Integer> restock(@RequestBody ProductRestockParam param) {
+        return JsonResult.getSucc(
                 productJpaService.restock(param.getIds(), param.getQuantity())
         );
     }
 
     /** {@inheritDoc} */
     @Override
-    public Json<List<ProductVo>> getPage(ProductQueryParam param) throws Exception {
+    public JsonResult<List<ProductVo>> getPage(ProductQueryParam param) throws Exception {
         return productJpaService.getPage(param);
     }
 
     /** {@inheritDoc} */
     @Override
-    public Json<List<ProductVo>> getList(ProductQueryParam param) throws Exception {
+    public JsonResult<List<ProductVo>> getList(ProductQueryParam param) throws Exception {
         return productJpaService.getList(param);
     }
 
     /** {@inheritDoc} */
     @Override
-    public Json<ProductVo> getDetail(Object id) throws Exception {
-        return Json.getSucc(productJpaService.getDetail(Long.valueOf(id.toString())));
+    public JsonResult<ProductVo> getDetail(Object id) throws Exception {
+        return JsonResult.getSucc(productJpaService.getDetail(Long.valueOf(id.toString())));
     }
 
     /**
@@ -191,7 +191,7 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @GetMapping("/hql/page")
     @ApiOperation("HQL 分页列表")
     @SysControllerLog("HQL 分页列表")
-    public Json<List<ProductVo>> getHqlPage(ProductQueryParam param) throws Exception {
+    public JsonResult<List<ProductVo>> getHqlPage(ProductQueryParam param) throws Exception {
         return productHqlService.getPage(param);
     }
 
@@ -205,7 +205,7 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @GetMapping("/hql/list")
     @ApiOperation("HQL 所有列表")
     @SysControllerLog("HQL 所有列表")
-    public Json<List<ProductVo>> getHqlList(ProductQueryParam param) throws Exception {
+    public JsonResult<List<ProductVo>> getHqlList(ProductQueryParam param) throws Exception {
         return productHqlService.getList(param);
     }
 
@@ -218,8 +218,8 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @GetMapping("/hql/low-stock")
     @ApiOperation("HQL 低库存商品")
     @SysControllerLog("HQL 低库存商品")
-    public Json<List<ProductVo>> getHqlLowStockProducts() throws Exception {
-        return Json.getSuccs(productHqlService.getLowStockProducts());
+    public JsonResult<List<ProductVo>> getHqlLowStockProducts() throws Exception {
+        return JsonResult.getSuccs(productHqlService.getLowStockProducts());
     }
 
     /**
@@ -231,8 +231,8 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @PostMapping("/hql/restock")
     @ApiOperation("HQL 商品批量补货")
     @SysControllerLog("HQL 商品批量补货")
-    public Json<Integer> restockByHql(@RequestBody ProductRestockParam param) {
-        return Json.getSucc(
+    public JsonResult<Integer> restockByHql(@RequestBody ProductRestockParam param) {
+        return JsonResult.getSucc(
                 productHqlService.restock(param.getIds(), param.getQuantity())
         );
     }
@@ -245,8 +245,8 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @GetMapping("/hql/stock-summary")
     @ApiOperation("HQL 库存状态统计")
     @SysControllerLog("HQL 库存状态统计")
-    public Json<List<ProductStockSummaryVo>> getHqlStockSummary() {
-        return Json.getSuccs(productHqlService.getStockSummary());
+    public JsonResult<List<ProductStockSummaryVo>> getHqlStockSummary() {
+        return JsonResult.getSuccs(productHqlService.getStockSummary());
     }
 
     /**
@@ -259,8 +259,8 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @GetMapping("/hql/{id}")
     @ApiOperation("HQL 详情")
     @SysControllerLog("HQL 详情")
-    public Json<ProductVo> getHqlDetail(@PathVariable("id") Long id) throws Exception {
-        return Json.getSucc(productHqlService.getDetail(id));
+    public JsonResult<ProductVo> getHqlDetail(@PathVariable("id") Long id) throws Exception {
+        return JsonResult.getSucc(productHqlService.getDetail(id));
     }
 
     /**
@@ -273,7 +273,7 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @GetMapping("/sql/page")
     @ApiOperation("SQL 分页列表")
     @SysControllerLog("SQL 分页列表")
-    public Json<List<ProductVo>> getSqlPage(ProductQueryParam param) throws Exception {
+    public JsonResult<List<ProductVo>> getSqlPage(ProductQueryParam param) throws Exception {
         return productSqlService.getPage(param);
     }
 
@@ -287,7 +287,7 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @GetMapping("/sql/list")
     @ApiOperation("SQL 所有列表")
     @SysControllerLog("SQL 所有列表")
-    public Json<List<ProductVo>> getSqlList(ProductQueryParam param) throws Exception {
+    public JsonResult<List<ProductVo>> getSqlList(ProductQueryParam param) throws Exception {
         return productSqlService.getList(param);
     }
 
@@ -300,8 +300,8 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @GetMapping("/sql/low-stock")
     @ApiOperation("SQL 低库存商品")
     @SysControllerLog("SQL 低库存商品")
-    public Json<List<ProductVo>> getSqlLowStockProducts() throws Exception {
-        return Json.getSuccs(productSqlService.getLowStockProducts());
+    public JsonResult<List<ProductVo>> getSqlLowStockProducts() throws Exception {
+        return JsonResult.getSuccs(productSqlService.getLowStockProducts());
     }
 
     /**
@@ -313,8 +313,8 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @PostMapping("/sql/restock")
     @ApiOperation("SQL 商品批量补货")
     @SysControllerLog("SQL 商品批量补货")
-    public Json<Integer> restockBySql(@RequestBody ProductRestockParam param) {
-        return Json.getSucc(
+    public JsonResult<Integer> restockBySql(@RequestBody ProductRestockParam param) {
+        return JsonResult.getSucc(
                 productSqlService.restock(param.getIds(), param.getQuantity())
         );
     }
@@ -327,8 +327,8 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @GetMapping("/sql/stock-summary")
     @ApiOperation("SQL 库存状态统计")
     @SysControllerLog("SQL 库存状态统计")
-    public Json<List<ProductStockSummaryVo>> getSqlStockSummary() {
-        return Json.getSuccs(productSqlService.getStockSummary());
+    public JsonResult<List<ProductStockSummaryVo>> getSqlStockSummary() {
+        return JsonResult.getSuccs(productSqlService.getStockSummary());
     }
 
     /**
@@ -341,7 +341,7 @@ public class ProductController implements BaseController<ProductQueryParam, Prod
     @GetMapping("/sql/{id}")
     @ApiOperation("SQL 详情")
     @SysControllerLog("SQL 详情")
-    public Json<ProductVo> getSqlDetail(@PathVariable("id") Long id) throws Exception {
-        return Json.getSucc(productSqlService.getDetail(id));
+    public JsonResult<ProductVo> getSqlDetail(@PathVariable("id") Long id) throws Exception {
+        return JsonResult.getSucc(productSqlService.getDetail(id));
     }
 }

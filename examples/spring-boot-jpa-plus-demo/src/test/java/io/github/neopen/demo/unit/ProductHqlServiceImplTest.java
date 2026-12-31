@@ -25,7 +25,7 @@ import io.github.neopen.demo.bean.vo.ProductVo;
 import io.github.neopen.demo.persistence.repo.ProductRepo;
 import io.github.neopen.demo.service.impl.ProductHqlServiceImpl;
 import io.github.neopen.demo.support.TestDataFactory;
-import io.github.neopen.extension.response.Json;
+import io.github.neopen.extension.response.JsonResult;
 import io.github.neopen.extension.response.JsonPageConverter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -135,14 +135,14 @@ class ProductHqlServiceImplTest {
         when(hqlExecutor.queryForPage(any(HqlWrapper.class), any(Pageable.class)))
                 .thenReturn(page);
 
-        Json<List<ProductVo>> response = Json.<List<ProductVo>>getSucc(List.of());
+        JsonResult<List<ProductVo>> response = JsonResult.<List<ProductVo>>getSucc(List.of());
         doReturn(response).when(jsonPageConverter).convert(anyList(), anyLong());
 
         ProductQueryParam param = new ProductQueryParam();
         param.setProductName("键盘");
         param.setActive(Boolean.TRUE);
 
-        Json<List<ProductVo>> result = productService.getPage(param);
+        JsonResult<List<ProductVo>> result = productService.getPage(param);
 
         assertThat(result).isSameAs(response);
         verify(hqlExecutor).queryForPage(any(HqlWrapper.class), any(Pageable.class));

@@ -27,7 +27,7 @@ import io.github.neopen.demo.bean.vo.ProductStockSummaryVo;
 import io.github.neopen.demo.bean.vo.ProductVo;
 import io.github.neopen.demo.persistence.repo.ProductRepo;
 import io.github.neopen.demo.service.support.AbstractProductService;
-import io.github.neopen.extension.response.Json;
+import io.github.neopen.extension.response.JsonResult;
 import io.github.neopen.extension.response.JsonPageConverter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -132,7 +132,7 @@ public class ProductHqlServiceImpl extends AbstractProductService {
 
     /** {@inheritDoc} */
     @Override
-    public Json<List<ProductVo>> getPage(ProductQueryParam param) throws Exception {
+    public JsonResult<List<ProductVo>> getPage(ProductQueryParam param) throws Exception {
         PageRequest pageable = param == null
                 ? PageRequest.of(0, PageParam.DEFAULT_ROW)
                 : param.pageRequest();
@@ -150,7 +150,7 @@ public class ProductHqlServiceImpl extends AbstractProductService {
 
     /** {@inheritDoc} */
     @Override
-    public Json<List<ProductVo>> getList(ProductQueryParam param) throws Exception {
+    public JsonResult<List<ProductVo>> getList(ProductQueryParam param) throws Exception {
         HqlWrapper<Product> wrapper = buildWrapper(param).orderByAsc("id");
 
         return jsonPageConverter.convert(

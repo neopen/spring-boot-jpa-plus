@@ -22,16 +22,19 @@ import java.util.*;
 /**
  * 通用 JSON 响应对象。
  *
+ * <p>1.0.0 起由 {@code Json} 更名为 {@code JsonResult}，避免与 JSON 相关类型通配导入时冲突；
+ * 原静态方法 {@code getJson(boolean)} 同步更名为 {@link #getResult(boolean)}。</p>
+ *
  * @param <V> 响应数据类型
  *
  * @author neopen
- * @since 0.1.0
+ * @since 1.0.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */
 @Data
 @SuppressWarnings("all")
-public class Json<V> {
+public class JsonResult<V> {
 
     /** 总记录数，主要用于分页响应。 */
     private Long count;
@@ -51,7 +54,7 @@ public class Json<V> {
     /**
      * 创建空响应。
      */
-    public Json() {
+    public JsonResult() {
     }
 
     /**
@@ -60,7 +63,7 @@ public class Json<V> {
      * @param <T> 响应数据类型
      * @return 成功响应
      */
-    public static <T> Json<T> getSucc() {
+    public static <T> JsonResult<T> getSucc() {
         return getSucc(null);
     }
 
@@ -71,7 +74,7 @@ public class Json<V> {
      * @param data 响应数据
      * @return 成功响应
      */
-    public static <T> Json<T> getSucc(T data) {
+    public static <T> JsonResult<T> getSucc(T data) {
         return getSucc(data, "成功");
     }
 
@@ -82,7 +85,7 @@ public class Json<V> {
      * @param data 响应数据；为 {@code null} 时使用空列表
      * @return 成功响应
      */
-    public static <T> Json<T> getSuccs(T data) {
+    public static <T> JsonResult<T> getSuccs(T data) {
         return getSucc(data == null ? (T) new ArrayList<>(0) : data, "成功");
     }
 
@@ -94,7 +97,7 @@ public class Json<V> {
      * @param msg  成功消息
      * @return 成功响应
      */
-    public static <T> Json<T> getSucc(T data, String msg) {
+    public static <T> JsonResult<T> getSucc(T data, String msg) {
         return getSucc(msg, 0, data, null);
     }
 
@@ -106,7 +109,7 @@ public class Json<V> {
      * @param count 总记录数；为 {@code null} 时使用 0
      * @return 成功响应
      */
-    public static <T> Json<T> getSucc(T data, Long count) {
+    public static <T> JsonResult<T> getSucc(T data, Long count) {
         return getSucc("成功", 0, (data == null ? (T) new ArrayList<>(0) : data), count == null ? 0l : count);
     }
 
@@ -120,8 +123,8 @@ public class Json<V> {
      * @param count 总记录数
      * @return 成功响应
      */
-    public static <T> Json<T> getSucc(String msg, Integer code, T data, Long count) {
-        Json<T> resultData = new Json<T>();
+    public static <T> JsonResult<T> getSucc(String msg, Integer code, T data, Long count) {
+        JsonResult<T> resultData = new JsonResult<T>();
         resultData.setCode(code);
         resultData.setMessage(msg);
         resultData.setData(data);
@@ -136,7 +139,7 @@ public class Json<V> {
      * @param <T> 响应数据类型
      * @return 失败响应
      */
-    public static <T> Json<T> getError() {
+    public static <T> JsonResult<T> getError() {
         return getError("失败");
     }
 
@@ -147,7 +150,7 @@ public class Json<V> {
      * @param msg 失败消息
      * @return 失败响应
      */
-    public static <T> Json<T> getError(String msg) {
+    public static <T> JsonResult<T> getError(String msg) {
         return getError(msg, -1);
     }
 
@@ -159,8 +162,8 @@ public class Json<V> {
      * @param code 业务响应编码
      * @return 失败响应
      */
-    public static <T> Json<T> getError(String msg, Integer code) {
-        Json<T> resultData = new Json<T>();
+    public static <T> JsonResult<T> getError(String msg, Integer code) {
+        JsonResult<T> resultData = new JsonResult<T>();
         resultData.setCode(code);
         resultData.setMessage(msg);
         resultData.setSuccess(false);
@@ -174,8 +177,8 @@ public class Json<V> {
      * @param result 操作是否成功
      * @return 与操作结果对应的响应
      */
-    public static <T> Json<T> getJson(boolean result) {
-        Json<T> resultData = new Json<T>();
+    public static <T> JsonResult<T> getResult(boolean result) {
+        JsonResult<T> resultData = new JsonResult<T>();
         resultData.setCode(result ? 0 : -1);
         resultData.setMessage(result ? "成功" : "操作失败");
         resultData.setSuccess(result);

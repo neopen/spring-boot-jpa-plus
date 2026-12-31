@@ -30,7 +30,7 @@ import io.github.neopen.demo.service.QueryFeatureService;
 import io.github.neopen.core.persistence.manager.JpaPlusHqlExecutor;
 import io.github.neopen.core.persistence.manager.JpaPlusSqlExecutor;
 import io.github.neopen.demo.support.TestDataFactory;
-import io.github.neopen.extension.response.Json;
+import io.github.neopen.extension.response.JsonResult;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -121,7 +121,7 @@ class QueryCapabilityIntegrationTest {
         OrderQueryParam param = new OrderQueryParam();
         param.setOrderNo("LD-");
 
-        Json<List<OrderVo>> result = orderService.getPage(param);
+        JsonResult<List<OrderVo>> result = orderService.getPage(param);
 
         assertThat(result.getCount()).isEqualTo(1);
         assertThat(result.getData())
