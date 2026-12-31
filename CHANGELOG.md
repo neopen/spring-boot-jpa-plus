@@ -13,16 +13,23 @@
 
 ### 不兼容变更
 
-#### `Json` 重命名为 `JsonResult`
+#### `Json` 重命名为 `ApiResult`，工厂方法统一为 `ok` / `fail`
 
-`io.github.neopen.extension.response.Json` 名称过于通用，与 JSON 相关类型通配导入时容易冲突，1.0.0 起更名为 `JsonResult`，不保留兼容别名；静态方法 `getJson(boolean)` 同步更名为 `getResult(boolean)`。
+`io.github.neopen.extension.response.Json` 名称过于通用，与 JSON 相关类型通配导入时容易冲突，1.0.0 起更名为 `ApiResult`，不保留兼容别名；静态工厂方法同步统一为 `ok` / `fail` 风格。
 
 | 项 | 0.9.0 | 1.0.0 |
 | --- | --- | --- |
-| 响应类型 | `io.github.neopen.extension.response.Json<V>` | `io.github.neopen.extension.response.JsonResult<V>` |
-| 按布尔结果创建响应 | `Json.getJson(boolean)` | `JsonResult.getResult(boolean)` |
+| 响应类型 | `io.github.neopen.extension.response.Json<V>` | `io.github.neopen.extension.response.ApiResult<V>` |
+| 空成功响应 | `Json.getSucc()` | `ApiResult.ok()` |
+| 成功并携带数据 | `Json.getSucc(T data)` | `ApiResult.ok(T data)` |
+| 成功并携带数据与消息 | `Json.getSucc(T data, String msg)` | `ApiResult.ok(T data, String message)` |
+| 成功并携带数据与总数 | `Json.getSucc(T data, Long count)` | `ApiResult.ok(T data, long count)` |
+| 完整参数成功响应 | `Json.getSucc(String msg, Integer code, T data, Long count)` | `ApiResult.ok(String message, Integer code, T data, Long count)` |
+| 列表成功响应（空值转空列表） | `Json.getSuccs(T data)` | `ApiResult.okList(T data)` |
+| 失败响应 | `Json.getError()` / `getError(String msg)` / `getError(String msg, Integer code)` | `ApiResult.fail()` / `fail(String message)` / `fail(String message, Integer code)` |
+| 按布尔结果创建响应 | `Json.getJson(boolean)` | `ApiResult.of(boolean)` |
 
-其余静态方法（`getSucc` / `getSuccs` / `getError`）与 `JsonPageConverter`、`JsonPageResponseFactory`、`DefaultJsonPageResponseFactory` 类型名保持不变。该变更位于独立的 `extension` 可选模块，`starter` 不聚合，不影响仅使用 `core` / `convert` 的项目。迁移步骤见 [MIGRATION.md](MIGRATION.md)。
+`JsonPageConverter`、`JsonPageResponseFactory`、`DefaultJsonPageResponseFactory` 类型名保持不变，仅返回值泛型中的 `Json` 替换为 `ApiResult`。该变更位于独立的 `extension` 可选模块，`starter` 不聚合，不影响仅使用 `core` / `convert` 的项目。迁移步骤见 [MIGRATION.md](MIGRATION.md)。
 
 ### 质量
 

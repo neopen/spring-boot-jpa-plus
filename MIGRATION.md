@@ -6,14 +6,21 @@
 
 适用于 `main` 分支的 `1.0.0-SNAPSHOT` 与后续 `1.0.0` 正式版；`0.9.0` 仍为当前稳定版。完整变更见 [CHANGELOG.md](CHANGELOG.md)。
 
-### `extension.response.Json` 替换为 `JsonResult`
+### `extension.response.Json` 替换为 `ApiResult`
 
-`Json` 名称过于通用，1.0.0 起更名为 `JsonResult`，不保留兼容别名；静态方法 `getJson(boolean)` 更名为 `getResult(boolean)`。仅直接使用 `extension` 模块统一响应对象的代码需要修改。
+`Json` 名称过于通用，1.0.0 起更名为 `ApiResult`，不保留兼容别名；静态工厂方法同步统一为 `ok` / `fail` 风格。仅直接使用 `extension` 模块统一响应对象的代码需要修改。
 
 | 项 | 0.9.0 | 1.0.0 |
 | --- | --- | --- |
-| 响应类型 | `io.github.neopen.extension.response.Json<V>` | `io.github.neopen.extension.response.JsonResult<V>` |
-| 按布尔结果创建响应 | `Json.getJson(boolean)` | `JsonResult.getResult(boolean)` |
+| 响应类型 | `io.github.neopen.extension.response.Json<V>` | `io.github.neopen.extension.response.ApiResult<V>` |
+| 空成功响应 | `Json.getSucc()` | `ApiResult.ok()` |
+| 成功并携带数据 | `Json.getSucc(T data)` | `ApiResult.ok(T data)` |
+| 成功并携带数据与消息 | `Json.getSucc(T data, String msg)` | `ApiResult.ok(T data, String message)` |
+| 成功并携带数据与总数 | `Json.getSucc(T data, Long count)` | `ApiResult.ok(T data, long count)` |
+| 完整参数成功响应 | `Json.getSucc(String msg, Integer code, T data, Long count)` | `ApiResult.ok(String message, Integer code, T data, Long count)` |
+| 列表成功响应（空值转空列表） | `Json.getSuccs(T data)` | `ApiResult.okList(T data)` |
+| 失败响应 | `Json.getError()` / `getError(String msg)` / `getError(String msg, Integer code)` | `ApiResult.fail()` / `fail(String message)` / `fail(String message, Integer code)` |
+| 按布尔结果创建响应 | `Json.getJson(boolean)` | `ApiResult.of(boolean)` |
 
 ```java
 // 0.9.0
@@ -23,20 +30,21 @@ public Json<List<OrderVo>> page(OrderQueryParam param) {
     return Json.getSucc(orderService.page(param));
 }
 // 1.0.0
-import io.github.neopen.extension.response.JsonResult;
+import io.github.neopen.extension.response.ApiResult;
 
-public JsonResult<List<OrderVo>> page(OrderQueryParam param) {
-    return JsonResult.getSucc(orderService.page(param));
+public ApiResult<List<OrderVo>> page(OrderQueryParam param) {
+    return ApiResult.okList(orderService.page(param));
 }
 ```
 
-`getSucc` / `getSuccs` / `getError` 方法签名不变；`JsonPageConverter`、`JsonPageResponseFactory`、`DefaultJsonPageResponseFactory` 类型名不变，仅返回值泛型中的 `Json` 替换为 `JsonResult`。未引入 `spring-boot-jpa-plus-extension` 的项目无需修改。
+`JsonPageConverter`、`JsonPageResponseFactory`、`DefaultJsonPageResponseFactory` 类型名不变，仅返回值泛型中的 `Json` 替换为 `ApiResult`。未引入 `spring-boot-jpa-plus-extension` 的项目无需修改。
 
 ### 升级步骤
 
 1. 正式版发布后将依赖版本改为 `1.0.0`；`1.0.0-SNAPSHOT` 期间使用快照仓库或本地安装。
-2. 全局替换 `io.github.neopen.extension.response.Json` 导入与类型引用为 `JsonResult`，并将 `Json.getJson(...)` 改为 `JsonResult.getResult(...)`。
-3. 执行 `mvn test` 确认通过。
+2. 全局替换 `io.github.neopen.extension.response.Json` 导入与类型引用为 `ApiResult`。
+3. 将 `Json.getSuccs(...)` 改为 `ApiResult.okList(...)`，`getSucc(...)` 改为 `ApiResult.ok(...)`，`getError(...)` 改为 `ApiResult.fail(...)`，`getJson(boolean)` 改为 `ApiResult.of(boolean)`。
+4. 执行 `mvn test` 确认通过。
 
 ## 0.8.x → 0.9.0
 

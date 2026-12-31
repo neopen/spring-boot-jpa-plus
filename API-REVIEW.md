@@ -62,7 +62,7 @@
 | --- | --- |
 | `annotation` | `Desensitize`、`Idempotent`、`RateLimit`、`RetryOnOptimisticLock`、`SlowLog`、`SysControllerLog`、`SysServiceLog` |
 | `desensitize` | `Desensitizes`、`DesensitizeType`、`DesensitizeModule` |
-| `response` | `JsonResult`、`JsonPageConverter`、`JsonPageResponseFactory`、`DefaultJsonPageResponseFactory` |
+| `response` | `ApiResult`、`JsonPageConverter`、`JsonPageResponseFactory`、`DefaultJsonPageResponseFactory` |
 | `exception` | `RateLimitException` |
 | `cache` | `LRUCache` |
 
@@ -93,7 +93,7 @@
 | API-2 | ~~`condition.QueryCondition` 与 `query.QueryCondition` 同名~~（已解决：0.9 将 `query` 包的值类重命名为 `QueryCriterion`） | 通配导入时产生歧义 | 已完成 |
 | API-3 | ~~`MyLruCache` 与 `LRUCache` 并存~~（已解决：0.9 移除未使用的 `MyLruCache`，统一保留 `LRUCache`） | 职责重叠、命名不一致 | 已完成 |
 | API-4 | ~~`JpaPlusException` 语义未声明~~（已解决：Javadoc 已固定为「实体元数据非法、类型转换失败或反射调用异常」，并声明参数错误用 `IllegalArgumentException`、状态错误用 `IllegalStateException`） | 难以判断捕获边界 | 已完成 |
-| API-5 | ~~`Json` 名称过于通用~~（已解决：1.0.0-SNAPSHOT 重命名为 `JsonResult`，静态方法 `getJson(boolean)` 改为 `getResult(boolean)`，迁移方式见 [MIGRATION.md](MIGRATION.md)） | 通配导入易冲突 | 已完成 |
+| API-5 | ~~`Json` 名称过于通用~~（已解决：1.0.0-SNAPSHOT 重命名为 `ApiResult`，静态工厂统一为 `ok` / `okList` / `fail` / `of`，迁移方式见 [MIGRATION.md](MIGRATION.md)） | 通配导入易冲突、`getSucc` 缩写不直观 | 已完成 |
 | API-6 | ~~autoconfigure 包内 public 实现类较多~~（已解决：autoconfigure 的 11 个内部类型已补充 `@since` 与「内部实现，不承诺兼容」javadoc 标注） | 用户可能误用为 API | 已完成 |
 | API-7 | 0.9.0 新增公开注解 `LogicDeleteCascade` 用于声明逻辑删除级联（见 `persistence.logicdelete` 稳定 API） | 满足 1.0 前不新增公开类型的约束例外，已登记评审清单 | 已登记 |
 | API-8 | ~~`extension` 模块定位与 1.0 冻结范围冲突~~（已解决：定为可选模块，移出 1.0 冻结基线，仅修缺陷与安全） | 可选模块若纳入冻结会增加 1.0 兼容面 | 已完成 |
@@ -102,8 +102,8 @@
 
 | 变更 | 位置 | 说明 |
 | --- | --- | --- |
-| `Json` → `JsonResult` | `extension.response` | 名称过于通用，易与 JSON 相关类型通配导入冲突 |
-| `Json#getJson(boolean)` → `JsonResult#getResult(boolean)` | `extension.response` | 类更名后去掉重复的 Json 前缀 |
+| `Json` → `ApiResult` | `extension.response` | 名称过于通用，易与 JSON 相关类型通配导入冲突 |
+| `getSucc` / `getSuccs` / `getError` / `getJson` → `ok` / `okList` / `fail` / `of` | `extension.response` | 静态工厂统一为 `ok` / `fail` 风格，去掉不规范缩写 |
 
 以上变更位于 `extension` 可选模块，仍按「不兼容变更」记录在 CHANGELOG 与 MIGRATION 中。
 
@@ -138,8 +138,8 @@
 1. 稳定与扩展点类型只做新增，不做删除或签名修改；必须变更时先标记 `@Deprecated(forRemoval = true)` 并保留至少一个次版本。
 2. 所有公开 API 标注 `@since`，内部类型在 Javadoc 中显式写明「内部实现，不承诺兼容」。
 3. 1.0.0-SNAPSHOT 是最后一个允许破坏性调整的窗口；冻结后破坏性变更仅允许出现在主版本，并在 CHANGELOG 的「不兼容变更」段落列明迁移方式。
-4. 冻结基线：以本文档列出的 `core`、`autoconfigure`（`JpaPlusProperties`、`JpaPlusRoutingDataSource`）与 `convert` 稳定 / 扩展点类型为准，名称以 1.0.0-SNAPSHOT 为准（含 `JsonResult` 更名）；`extension` 模块与 `autoconfigure` 内部类型不纳入兼容承诺。
-5. 校验方式：1.0.0 发布前执行一次全量公开 API 与 0.9.0 的差异核对，确认除 [MIGRATION.md](MIGRATION.md) 已登记的 `Json` → `JsonResult` 外无其他签名变化；后续在 CI 中引入二进制兼容检查（如 japicmp 对比 1.0.0 基线制品），作为 1.x 的常规门禁。
+4. 冻结基线：以本文档列出的 `core`、`autoconfigure`（`JpaPlusProperties`、`JpaPlusRoutingDataSource`）与 `convert` 稳定 / 扩展点类型为准，名称以 1.0.0-SNAPSHOT 为准（含 `ApiResult` 更名）；`extension` 模块与 `autoconfigure` 内部类型不纳入兼容承诺。
+5. 校验方式：1.0.0 发布前执行一次全量公开 API 与 0.9.0 的差异核对，确认除 [MIGRATION.md](MIGRATION.md) 已登记的 `Json` → `ApiResult` 外无其他签名变化；后续在 CI 中引入二进制兼容检查（如 japicmp 对比 1.0.0 基线制品），作为 1.x 的常规门禁。
 
 ## 弃用与移除政策
 

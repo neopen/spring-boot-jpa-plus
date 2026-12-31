@@ -196,7 +196,7 @@ P3 进展（2026-11-22）：
 | 编号 | 任务 | 验收标准 | 状态 |
 | --- | --- | --- | --- |
 | F1 | `main` 切到 `1.0.0-SNAPSHOT` | 8 个 POM 版本一致，`mvn verify` 通过 | 已完成 |
-| F2 | 最终命名清理：`extension.response.Json` → `JsonResult`，`getJson(boolean)` → `getResult(boolean)` | 全仓库示例与文档同步，CHANGELOG 与 MIGRATION 记录迁移方式 | 已完成 |
+| F2 | 最终命名清理：`extension.response.Json` → `ApiResult`，工厂方法统一为 `ok` / `okList` / `fail` / `of` | 全仓库示例与文档同步，CHANGELOG 与 MIGRATION 记录迁移方式 | 已完成 |
 | F3 | 冻结基线定稿：`extension` 定为可选模块移出冻结范围，关闭 API-4 / API-5 / API-8 | `API-REVIEW.md` 冻结规则与清单归档 | 已完成 |
 | F4 | 公开 API 差异核对：对比 0.9.0 与 1.0.0 的 public 签名 | 除已登记变更外无其他签名差异，结果写入发布说明 | 待办（1.0.0 发布前） |
 | F5 | 二进制兼容门禁：引入 japicmp 对比 1.0.0 基线制品 | CI 对签名增减直接失败 | 待办（1.0.0 发布后接入 1.x） |
@@ -214,7 +214,7 @@ P3 进展（2026-11-22）：
 
 | 编号 | 任务 | 验收标准 | 状态 |
 | --- | --- | --- | --- |
-| D1 | 官网同步 1.0 变更 | 版本页写明「最新发布 0.9.0 / main 为 1.0.0-SNAPSHOT」、`JsonResult` 示例与 API 索引更新，`npm run build` 通过 | 已完成（2026-12-31，官网仓库另行提交） |
+| D1 | 官网同步 1.0 变更 | 版本页写明「最新发布 0.9.0 / main 为 1.0.0-SNAPSHOT」、`ApiResult` 示例与 API 索引更新，`npm run build` 通过 | 已完成（2026-12-31，官网仓库另行提交） |
 | D2 | 0.9.0 发布后验证 | Central 制品可解析、GitHub Release 已生成、空项目引入 starter 冒烟通过 | 已完成（2026-12-31：Central、Release、空项目启动冒烟均通过；仅 GitHub Packages 需认证后核验） |
 | D3 | 1.0.0 发布准备 | 更新 RELEASE_CHECKLIST，全量 `mvn verify` 与兼容矩阵通过后打 `v1.0.0` 标签 | 待办 |
 
