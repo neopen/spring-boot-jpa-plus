@@ -34,6 +34,7 @@
 
 - 恢复根 POM 的 SpotBugs 静态检查门禁（`effort=Max`、`threshold=High`，`verify` 阶段执行），修复分支合并后该配置丢失导致的构建警告与静态检查缺失，并统一在 `pluginManagement` 中管理插件版本。
 - `DateStrAspect` 日期格式缓存改用 `computeIfAbsent`，消除 SpotBugs 高危告警 `RV_RETURN_VALUE_OF_PUTIFABSENT_IGNORED`，避免并发下重复创建 `DateTimeFormatter`。
+- 示例工程 `/feature/cascade` 文件接口响应忽略 `ArchiveFile.folder`，修复与 `ArchiveFolder.files` 双向关联导致的 JSON 循环引用，并新增接口测试覆盖序列化与级联逻辑删除。
 
 ## 0.9.0 (2026-12-17)
 
