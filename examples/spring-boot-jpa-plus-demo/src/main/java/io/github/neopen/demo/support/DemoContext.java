@@ -15,14 +15,11 @@
  */
 package io.github.neopen.demo.support;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-
 /**
  * 演示用的租户与部门上下文。
  *
  * <p>真实项目通常从登录信息或请求头中解析，这里用 ThreadLocal
- * 简化示例。</p>
+ * 简化示例；由 {@link DemoContextInterceptor} 统一设置与清理。</p>
  *
  * @author neopen
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
@@ -33,9 +30,11 @@ public final class DemoContext {
     /** 默认租户。 */
     public static final String DEFAULT_TENANT = "demo-tenant";
 
-    /** 当前线程的上下文。 */
-    private static final ThreadLocal<Map<String, Object>> HOLDER =
-            ThreadLocal.withInitial(ConcurrentHashMap::new);
+    /** 当前线程的租户。 */
+    private static final ThreadLocal<String> TENANT = new ThreadLocal<>();
+
+    /** 当前线程的部门标识。 */
+    private static final ThreadLocal<Long> DEPT_ID = new ThreadLocal<>();
 
     /** 工具类不允许实例化。 */
     private DemoContext() {
@@ -47,10 +46,8 @@ public final class DemoContext {
      * @return 当前租户
      */
     public static String tenant() {
-        return (String) HOLDER.get().getOrDefault(
-                "tenant",
-                DEFAULT_TENANT
-        );
+        String tenant = TENANT.get();
+        return tenant == null ? DEFAULT_TENANT : tenant;
     }
 
     /**
@@ -59,7 +56,7 @@ public final class DemoContext {
      * @param tenant 租户标识
      */
     public static void setTenant(String tenant) {
-        HOLDER.get().put("tenant", tenant);
+        TENANT.set(tenant);
     }
 
     /**
@@ -68,7 +65,7 @@ public final class DemoContext {
      * @return 部门标识；未设置时返回 {@code null}
      */
     public static Long deptId() {
-        return (Long) HOLDER.get().get("deptId");
+        return DEPT_ID.get();
     }
 
     /**
@@ -77,13 +74,18 @@ public final class DemoContext {
      * @param deptId 部门标识
      */
     public static void setDeptId(Long deptId) {
-        HOLDER.get().put("deptId", deptId);
+        if (deptId == null) {
+            DEPT_ID.remove();
+        } else {
+            DEPT_ID.set(deptId);
+        }
     }
 
     /**
      * 清理当前线程上下文。
      */
     public static void clear() {
-        HOLDER.remove();
+        TENANT.remove();
+        DEPT_ID.remove();
     }
 }

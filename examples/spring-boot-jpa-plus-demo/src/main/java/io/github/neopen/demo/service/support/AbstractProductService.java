@@ -17,6 +17,7 @@ package io.github.neopen.demo.service.support;
 
 import io.github.neopen.convert.converter.AbstractBaseService;
 import io.github.neopen.convert.converter.VoConverter;
+import io.github.neopen.convert.mapping.ParamMapper;
 import io.github.neopen.demo.bean.entity.Product;
 import io.github.neopen.demo.bean.param.ProductParam;
 import io.github.neopen.demo.bean.param.ProductQueryParam;
@@ -154,51 +155,9 @@ public abstract class AbstractProductService
      * @param param   商品参数
      */
     protected void apply(Product product, ProductParam param) {
-        if (param.getProductName() != null) {
-            product.setProductName(param.getProductName());
-        }
-        if (param.getUnitPrice() != null) {
-            product.setUnitPrice(param.getUnitPrice());
-        }
-        if (param.getStockQuantity() != null) {
-            product.setStockQuantity(param.getStockQuantity());
-        }
-        if (param.getSafetyStock() != null) {
-            product.setSafetyStock(param.getSafetyStock());
-        }
-        if (param.getProductCode() != null) {
-            product.setProductCode(param.getProductCode());
-        }
-        if (param.getSkuCode() != null) {
-            product.setSkuCode(param.getSkuCode());
-        }
-        if (param.getProductType() != null) {
-            product.setProductType(param.getProductType());
-        }
-        if (param.getProductSpec() != null) {
-            product.setProductSpec(param.getProductSpec());
-        }
-        if (param.getProductBrand() != null) {
-            product.setProductBrand(param.getProductBrand());
-        }
-        if (param.getManufacturer() != null) {
-            product.setManufacturer(param.getManufacturer());
-        }
-        if (param.getProductImage() != null) {
-            product.setProductImage(param.getProductImage());
-        }
-        if (param.getProductDescription() != null) {
-            product.setProductDescription(param.getProductDescription());
-        }
-        if (param.getWeight() != null) {
-            product.setWeight(param.getWeight());
-        }
-        if (param.getVolume() != null) {
-            product.setVolume(param.getVolume());
-        }
-        if (param.getActive() != null) {
-            product.setIsActive(param.getActive());
-        } else if (product.getIsActive() == null) {
+        ParamMapper.apply(param, product);
+
+        if (product.getIsActive() == null) {
             product.setIsActive(Boolean.TRUE);
         }
 

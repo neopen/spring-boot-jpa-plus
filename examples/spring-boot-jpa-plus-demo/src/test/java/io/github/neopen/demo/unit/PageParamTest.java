@@ -106,20 +106,4 @@ class PageParamTest {
         assertThatThrownBy(() -> param.pageRequest(Product.class))
                 .isInstanceOf(IllegalArgumentException.class);
     }
-
-    /**
-     * 验证无排序默认分页请求。
-     */
-    @Test
-    void shouldBuildUnsortedDefaultPage() {
-        PageParam param = new PageParam();
-        param.setStart(2);
-        param.setLimit(20);
-
-        PageRequest request = param.defaultPage();
-
-        assertThat(request.getPageNumber()).isEqualTo(1);
-        assertThat(request.getPageSize()).isEqualTo(20);
-        assertThat(request.getSort().isUnsorted()).isTrue();
-    }
 }

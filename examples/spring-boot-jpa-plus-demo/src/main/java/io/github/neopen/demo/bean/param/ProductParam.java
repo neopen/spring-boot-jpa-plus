@@ -15,6 +15,7 @@
  */
 package io.github.neopen.demo.bean.param;
 
+import io.github.neopen.convert.mapping.ParamField;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -72,5 +73,6 @@ public class ProductParam {
     private BigDecimal volume;
 
     /** 是否上架。 */
+    @ParamField("isActive")
     private Boolean active;
 }

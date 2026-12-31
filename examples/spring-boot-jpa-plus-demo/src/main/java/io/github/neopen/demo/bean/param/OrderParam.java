@@ -15,6 +15,7 @@
  */
 package io.github.neopen.demo.bean.param;
 
+import io.github.neopen.convert.mapping.ParamIgnore;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -124,6 +125,7 @@ public class OrderParam {
     private BigDecimal shippingFee;
 
     /** 需要随订单保存的订单项列表。 */
+    @ParamIgnore
     private List<OrderProductParam> orderProducts;
 
 

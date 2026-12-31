@@ -17,6 +17,7 @@ package io.github.neopen.demo.service.support;
 
 import cn.hutool.core.util.RandomUtil;
 import io.github.neopen.convert.converter.AbstractBaseService;
+import io.github.neopen.convert.mapping.ParamMapper;
 import io.github.neopen.convert.converter.VoConverter;
 import io.github.neopen.demo.bean.entity.Order;
 import io.github.neopen.demo.bean.param.OrderParam;
@@ -78,24 +79,10 @@ public abstract class AbstractOrderService
     @Override
     @Transactional(rollbackFor = Exception.class)
     public OrderVo add(OrderParam param) throws Exception {
-        Order order = new Order();
-        order.setCreateTime(java.time.LocalDateTime.now());
-        order.setUpdateTime(java.time.LocalDateTime.now());
-        order.setOrderNo(param.getOrderNo());
-        order.setTotalAmount(param.getTotalAmount());
-        order.setStatus(param.getStatus());
-        order.setUserId(param.getUserId());
-        order.setShippingAddress(param.getShippingAddress());
-        order.setSenderName(param.getSenderName());
-        order.setSenderPhone(param.getSenderPhone());
-        order.setReceiverName(param.getReceiverName());
-        order.setReceiverAddress(param.getReceiverAddress());
-        order.setReceiverPhone(param.getReceiverPhone());
-        order.setRemark(param.getRemark());
-        order.setShippingFee(param.getShippingFee());
-        order.setDiscountAmount(param.getDiscountAmount());
-        order.setPaymentMethod(param.getPaymentMethod());
-        order.setTrackingNumber(param.getTrackingNumber());
+        Order order = ParamMapper.toEntity(param, Order.class);
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        order.setCreateTime(now);
+        order.setUpdateTime(now);
 
         Order save = orderRepo.save(order);
         save.setOrderProducts(
@@ -172,20 +159,11 @@ public abstract class AbstractOrderService
             vo.setId(t.getId());
             vo.setSenderName(t.getSenderName());
             vo.setSenderPhone(t.getSenderPhone());
+            vo.setTrackingNumber(t.getTrackingNumber());
+            vo.setPaymentMethod(t.getPaymentMethod());
 
             return (S) vo;
         };
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    public <S extends Order> OrderVo parseVo(S entity) throws Exception {
-        OrderVo vo = super.parseVo(entity);
-
-        vo.setTrackingNumber(entity.getTrackingNumber());
-        vo.setPaymentMethod(entity.getPaymentMethod());
-
-        return vo;
     }
 
     /**

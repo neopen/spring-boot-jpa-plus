@@ -25,16 +25,15 @@ import io.github.neopen.demo.bean.vo.ProductStockSummaryVo;
 import io.github.neopen.demo.bean.vo.ProductVo;
 import io.github.neopen.demo.persistence.repo.ProductRepo;
 import io.github.neopen.demo.service.support.AbstractProductService;
+import io.github.neopen.demo.support.SqlSortSupport;
 import io.github.neopen.extension.response.ApiResult;
 import io.github.neopen.extension.response.JsonPageConverter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -252,36 +251,6 @@ public class ProductSqlServiceImpl extends AbstractProductService {
                 ? PageRequest.of(0, PageParam.DEFAULT_ROW)
                 : param.pageRequest(Product.class);
 
-        return withSqlSort(pageable);
-    }
-
-    /**
-     * 将 Spring Data 排序中的实体属性转换为数据库列。
-     *
-     * @param pageable 原分页请求
-     * @return 转换排序后的分页请求
-     */
-    private PageRequest withSqlSort(PageRequest pageable) {
-        if (pageable.getSort().isUnsorted()) {
-            return pageable;
-        }
-
-        List<Sort.Order> orders = new ArrayList<>();
-
-        for (Sort.Order order : pageable.getSort()) {
-            orders.add(new Sort.Order(
-                    order.getDirection(),
-                    SORT_COLUMNS.getOrDefault(
-                            order.getProperty(),
-                            order.getProperty()
-                    )
-            ));
-        }
-
-        return PageRequest.of(
-                pageable.getPageNumber(),
-                pageable.getPageSize(),
-                Sort.by(orders)
-        );
+        return SqlSortSupport.withSqlSort(pageable, SORT_COLUMNS);
     }
 }

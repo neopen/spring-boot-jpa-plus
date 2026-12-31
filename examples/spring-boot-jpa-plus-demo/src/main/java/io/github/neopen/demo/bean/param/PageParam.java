@@ -43,7 +43,7 @@ public class PageParam extends BaseParam {
 
     /** 页码，从 1 开始。 */
     @ApiModelProperty("第几页（默认1）")
-    @Min(value = 0, message = "页数不能小于1")
+    @Min(value = 1, message = "页码不能小于1")
     @Max(value = Integer.MAX_VALUE >> 12, message = "页数过大")
     private int start = 1;
 
@@ -161,20 +161,5 @@ public class PageParam extends BaseParam {
      */
     public PageRequest pageRequest(Class<?> entityType) {
         return (PageRequest) toPageParams(entityType).toPageable();
-    }
-
-    /**
-     * 创建不包含排序规则的分页请求。
-     *
-     * @return 未排序的分页请求
-     * @throws IllegalArgumentException 分页参数非法或超过每页上限时抛出
-     */
-    public PageRequest defaultPage() {
-        PageParams params = PageParams.builder()
-                .page(Math.max(1, getStart()))
-                .size(getLimit())
-                .build();
-
-        return PageRequest.of(params.getPage() - 1, params.getSize());
     }
 }
