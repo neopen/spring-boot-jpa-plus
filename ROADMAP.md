@@ -215,7 +215,7 @@ P3 进展（2026-11-22）：
 | 编号 | 任务 | 验收标准 | 状态 |
 | --- | --- | --- | --- |
 | D1 | 官网同步 1.0 变更 | 版本页写明「最新发布 0.9.0 / main 为 1.0.0-SNAPSHOT」、`JsonResult` 示例与 API 索引更新，`npm run build` 通过 | 已完成（2026-12-31，官网仓库另行提交） |
-| D2 | 0.9.0 发布后验证 | Central 制品可解析、GitHub Release 已生成、空项目引入 starter 冒烟通过 | 进行中（空项目冒烟待办） |
+| D2 | 0.9.0 发布后验证 | Central 制品可解析、GitHub Release 已生成、空项目引入 starter 冒烟通过 | 已完成（2026-12-31：Central、Release、空项目启动冒烟均通过；仅 GitHub Packages 需认证后核验） |
 | D3 | 1.0.0 发布准备 | 更新 RELEASE_CHECKLIST，全量 `mvn verify` 与兼容矩阵通过后打 `v1.0.0` 标签 | 待办 |
 
 ### 四、反馈观察（P1）

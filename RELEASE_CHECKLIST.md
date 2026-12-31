@@ -63,7 +63,7 @@
 ## 七、发布后验证
 
 - [x] Central 可解析 `io.github.neopen:spring-boot-jpa-plus-starter:0.9.0`（2026-12-31 核验：POM、5 个模块的 sources 与 javadoc 均返回 200；starter 无 javadoc 属预期）
-- [ ] 新建空 Spring Boot 项目引入 starter，启动无报错、自动配置生效
+- [x] 新建空 Spring Boot 项目引入 starter，启动无报错、自动配置生效（2026-12-31 核验：Spring Boot 3.5.16 + H2 + `starter:0.9.0`，依赖解析自 Maven Central；应用启动成功，自动注册 `JpaPlusProperties`、`JpaPlusRuntimeConfigurer`、`JpaPlusHqlExecutor`、`JpaPlusSqlExecutor`、`DateStrAspect` 与 `JpaPlusContextTaskDecorator`，`@SpringBootTest` 与可执行 jar 启动均通过）
 - [ ] GitHub Packages 同步可拉取（需认证 token 核验，以发布流水线日志为准）
 - [x] GitHub Release 已生成并附带发布说明（`v0.9.0`，2026-12-17）
 - [x] 发布后决定 `main` 下一版本：已定为 `1.0.0-SNAPSHOT`，进入 1.0 冻结准备（见 ROADMAP 1.0 范围）

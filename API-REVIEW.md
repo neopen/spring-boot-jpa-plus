@@ -26,8 +26,9 @@
 | `persistence.encrypt` | `EncryptedField`、`EncryptedFields` |
 | `persistence.batch` | `BatchOperation` |
 | `persistence.spec` | `JpaPlusSpecExecutor`、`SpecWrapper`、`SpecOperator`、`StandardSpecOperator`、`FetchJoinPaging` |
-| `persistence.hql` | `JpaPlusHqlExecutor`、`HqlWrapper`、`HqlQuery`、`HqlOperator`、`StandardHqlOperator` |
-| `persistence.sql` | `JpaPlusSqlExecutor`、`SqlWrapper`、`SqlQuery`、`SqlOperator`、`StandardSqlOperator` |
+| `persistence.hql` | `HqlWrapper`、`HqlQuery`、`HqlOperator`、`StandardHqlOperator` |
+| `persistence.sql` | `SqlWrapper`、`SqlQuery`、`SqlOperator`、`StandardSqlOperator` |
+| `persistence.manager` | `JpaPlusHqlExecutor`、`JpaPlusSqlExecutor` |
 | `persistence.query` | `JpaPlusQueryBuilder`、`QueryWrapper`、`QueryOperator`、`QueryCriterion` |
 | `persistence.condition` | `QueryCondition`、`QueryConditionEntry`、`QueryConditionMapper`、`ConditionApplier`、`ConditionOperator` |
 | `persistence.dao` | `JpaPlusDao` |
