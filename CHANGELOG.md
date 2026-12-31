@@ -30,6 +30,11 @@
 - `extension` 模块明确为可选模块，不纳入 1.0 冻结基线，仅修缺陷与安全问题。
 - README 中幂等重复提交的异常描述修正为 `IllegalStateException`（与 0.8 起的实现一致）。
 
+### 修复
+
+- 恢复根 POM 的 SpotBugs 静态检查门禁（`effort=Max`、`threshold=High`，`verify` 阶段执行），修复分支合并后该配置丢失导致的构建警告与静态检查缺失，并统一在 `pluginManagement` 中管理插件版本。
+- `DateStrAspect` 日期格式缓存改用 `computeIfAbsent`，消除 SpotBugs 高危告警 `RV_RETURN_VALUE_OF_PUTIFABSENT_IGNORED`，避免并发下重复创建 `DateTimeFormatter`。
+
 ## 0.9.0 (2026-12-17)
 
 0.9.0 是 1.0 之前的最后一个功能与质量版本：完成 3 处类型重命名/移除，新增逻辑删除级联，补齐 `@since` 标注、迁移说明、弃用政策与基准回归门槛，并修复 Tomcat 制品版本覆盖。包含不兼容变更，升级前请阅读 [MIGRATION.md](MIGRATION.md)。
