@@ -18,7 +18,6 @@ package io.github.neopen.extension.response;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -94,15 +93,5 @@ class ApiResultTest {
         assertThat(failure.isSuccess()).isFalse();
         assertThat(failure.getCode()).isEqualTo(-1);
         assertThat(failure.getMessage()).isEqualTo("操作失败");
-    }
-
-    /**
-     * 验证空值占位对象创建。
-     */
-    @Test
-    void shouldCreateEmptyPlaceholderByType() {
-        assertThat(ApiResult.sayClass(List.of("a"))).isEmpty();
-        assertThat(ApiResult.sayClass(Map.of("k", "v"))).isEmpty();
-        assertThat((Object) ApiResult.sayClass("text")).isEqualTo("");
     }
 }

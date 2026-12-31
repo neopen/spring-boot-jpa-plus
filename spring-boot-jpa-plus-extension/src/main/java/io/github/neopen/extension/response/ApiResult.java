@@ -35,7 +35,6 @@ import java.util.*;
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */
 @Data
-@SuppressWarnings("all")
 public class ApiResult<V> {
 
     /** 总记录数，主要用于分页响应。 */
@@ -87,6 +86,7 @@ public class ApiResult<V> {
      * @param data 响应数据；为 {@code null} 时使用空列表
      * @return 成功响应
      */
+    @SuppressWarnings("unchecked")
     public static <T> ApiResult<T> okList(T data) {
         return ok(data == null ? (T) new ArrayList<>(0) : data, "成功");
     }
@@ -111,6 +111,7 @@ public class ApiResult<V> {
      * @param count 总记录数
      * @return 成功响应
      */
+    @SuppressWarnings("unchecked")
     public static <T> ApiResult<T> ok(T data, long count) {
         return ok(
                 "成功",
@@ -195,31 +196,6 @@ public class ApiResult<V> {
         resultData.setMessage(result ? "成功" : "操作失败");
         resultData.setSuccess(result);
         return resultData;
-    }
-
-    /**
-     * 根据输入类型返回空值占位对象。
-     *
-     * <p>集合返回空列表，映射返回空映射，其他情况返回空字符串。</p>
-     *
-     * @param <V> 数据类型
-     * @param v   原始数据
-     * @return 与输入类型对应的空值占位对象
-     */
-    @SuppressWarnings("unchecked")
-    public static <V> V sayClass(V v) {
-        if (v == null)
-            v = (V) new String();
-        else if (v instanceof Collection<?>) {
-            v = (V) new ArrayList<>(0);
-        } else if (v instanceof Map<?, ?>) {
-            v = (V) new HashMap<>(0);
-        } else if (v instanceof Set<?>) {
-            v = (V) new HashSet<>(0);
-        } else
-            v = (V) new String();
-
-        return v;
     }
 
 }
