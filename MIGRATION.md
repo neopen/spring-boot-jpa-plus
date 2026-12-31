@@ -6,9 +6,9 @@
 
 适用于 `main` 分支的 `1.0.0-SNAPSHOT` 与后续 `1.0.0` 正式版；`0.9.0` 仍为当前稳定版。完整变更见 [CHANGELOG.md](CHANGELOG.md)。
 
-### `extension.response.Json` 替换为 `ApiResult`
+### `extension.response` 响应类型替换为 `ApiResult` / `ApiPage*`
 
-`Json` 名称过于通用，1.0.0 起更名为 `ApiResult`，不保留兼容别名；静态工厂方法同步统一为 `ok` / `fail` 风格。仅直接使用 `extension` 模块统一响应对象的代码需要修改。
+`Json` 名称过于通用，1.0.0 起更名为 `ApiResult`，不保留兼容别名；静态工厂方法同步统一为 `ok` / `fail` 风格。分页响应系列同步去掉 `JsonPage` 前缀。仅直接使用 `extension` 模块统一响应对象的代码需要修改。
 
 | 项 | 0.9.0 | 1.0.0 |
 | --- | --- | --- |
@@ -21,30 +21,48 @@
 | 列表成功响应（空值转空列表） | `Json.getSuccs(T data)` | `ApiResult.okList(T data)` |
 | 失败响应 | `Json.getError()` / `getError(String msg)` / `getError(String msg, Integer code)` | `ApiResult.fail()` / `fail(String message)` / `fail(String message, Integer code)` |
 | 按布尔结果创建响应 | `Json.getJson(boolean)` | `ApiResult.of(boolean)` |
+| 分页转换器 | `JsonPageConverter` | `ApiPageConverter` |
+| 分页响应工厂 | `JsonPageResponseFactory` | `ApiPageResponseFactory` |
+| 默认分页响应工厂 | `DefaultJsonPageResponseFactory` | `DefaultApiPageResponseFactory` |
+| 普通列表响应（无总数） | `JsonPageConverter#convert(List<T>)`，`count` 固定为 `0` | `ApiResult.okList(List<T>)`，`count` 为 `null` |
 
 ```java
 // 0.9.0
 import io.github.neopen.extension.response.Json;
+import io.github.neopen.extension.response.JsonPageConverter;
 
 public Json<List<OrderVo>> page(OrderQueryParam param) {
-    return Json.getSucc(orderService.page(param));
+    return jsonPageConverter.convert(orderService.page(param));
 }
+
+public Json<List<OrderVo>> list(OrderQueryParam param) {
+    return jsonPageConverter.convert(orderService.list(param)); // count 固定为 0
+}
+
 // 1.0.0
 import io.github.neopen.extension.response.ApiResult;
+import io.github.neopen.extension.response.ApiPageConverter;
 
 public ApiResult<List<OrderVo>> page(OrderQueryParam param) {
-    return ApiResult.okList(orderService.page(param));
+    return apiPageConverter.convert(orderService.page(param));
+}
+
+public ApiResult<List<OrderVo>> list(OrderQueryParam param) {
+    return ApiResult.okList(orderService.list(param)); // count 为 null
 }
 ```
 
-`JsonPageConverter`、`JsonPageResponseFactory`、`DefaultJsonPageResponseFactory` 类型名不变，仅返回值泛型中的 `Json` 替换为 `ApiResult`。未引入 `spring-boot-jpa-plus-extension` 的项目无需修改。
+未引入 `spring-boot-jpa-plus-extension` 的项目无需修改。
 
 ### 升级步骤
 
 1. 正式版发布后将依赖版本改为 `1.0.0`；`1.0.0-SNAPSHOT` 期间使用快照仓库或本地安装。
 2. 全局替换 `io.github.neopen.extension.response.Json` 导入与类型引用为 `ApiResult`。
 3. 将 `Json.getSuccs(...)` 改为 `ApiResult.okList(...)`，`getSucc(...)` 改为 `ApiResult.ok(...)`，`getError(...)` 改为 `ApiResult.fail(...)`，`getJson(boolean)` 改为 `ApiResult.of(boolean)`。
-4. 执行 `mvn test` 确认通过。
+4. 将 `JsonPageConverter`、`JsonPageResponseFactory`、`DefaultJsonPageResponseFactory` 分别替换为 `ApiPageConverter`、`ApiPageResponseFactory`、`DefaultApiPageResponseFactory`。
+5. 普通列表接口原本调用单参数 `convert(List)` 的，改为 `ApiResult.okList(list)`；分页接口继续使用 `ApiPageConverter#convert(Page)` 或 `convert(list, total)`。
+6. 如有按名称注入 `jsonPageConverter` / `jsonPageResponseFactory` Bean，改为 `apiPageConverter` / `apiPageResponseFactory`。
+7. 执行 `mvn test` 确认通过。
 
 ## 0.8.x → 0.9.0
 

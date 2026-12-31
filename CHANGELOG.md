@@ -13,9 +13,9 @@
 
 ### 不兼容变更
 
-#### `Json` 重命名为 `ApiResult`，工厂方法统一为 `ok` / `fail`
+#### `extension.response` 响应类型更名并统一 `count` 语义
 
-`io.github.neopen.extension.response.Json` 名称过于通用，与 JSON 相关类型通配导入时容易冲突，1.0.0 起更名为 `ApiResult`，不保留兼容别名；静态工厂方法同步统一为 `ok` / `fail` 风格。
+`io.github.neopen.extension.response.Json` 名称过于通用，与 JSON 相关类型通配导入时容易冲突，1.0.0 起更名为 `ApiResult`，不保留兼容别名；静态工厂方法同步统一为 `ok` / `fail` 风格。分页响应系列同步去掉 `JsonPage` 前缀，与 `ApiResult` 命名保持一致。
 
 | 项 | 0.9.0 | 1.0.0 |
 | --- | --- | --- |
@@ -28,8 +28,14 @@
 | 列表成功响应（空值转空列表） | `Json.getSuccs(T data)` | `ApiResult.okList(T data)` |
 | 失败响应 | `Json.getError()` / `getError(String msg)` / `getError(String msg, Integer code)` | `ApiResult.fail()` / `fail(String message)` / `fail(String message, Integer code)` |
 | 按布尔结果创建响应 | `Json.getJson(boolean)` | `ApiResult.of(boolean)` |
+| 分页转换器 | `JsonPageConverter` | `ApiPageConverter` |
+| 分页响应工厂 | `JsonPageResponseFactory` | `ApiPageResponseFactory` |
+| 默认分页响应工厂 | `DefaultJsonPageResponseFactory` | `DefaultApiPageResponseFactory` |
+| 普通列表响应（无总数） | `JsonPageConverter#convert(List<T>)`，`count` 固定为 `0` | `ApiResult.okList(List<T>)`，`count` 为 `null` |
 
-`JsonPageConverter`、`JsonPageResponseFactory`、`DefaultJsonPageResponseFactory` 类型名保持不变，仅返回值泛型中的 `Json` 替换为 `ApiResult`。该变更位于独立的 `extension` 可选模块，`starter` 不聚合，不影响仅使用 `core` / `convert` 的项目。迁移步骤见 [MIGRATION.md](MIGRATION.md)。
+`ApiPageConverter` 移除单参数 `convert(List<T>)` 重载：该重载把 `count` 固定为 0，普通列表接口会返回容易被误读为“总数为 0”的响应。1.0.0 起普通列表使用 `ApiResult.okList(...)`（`count` 为 `null`），仅分页场景使用 `ApiPageConverter`（`count` 为总记录数）；`total < 0` 的校验统一放在 `ApiPageConverter`，默认工厂不再重复校验。自动配置注册的 Bean 名随之变为 `apiPageConverter` / `apiPageResponseFactory`。
+
+该变更位于独立的 `extension` 可选模块，`starter` 不聚合，不影响仅使用 `core` / `convert` 的项目。迁移步骤见 [MIGRATION.md](MIGRATION.md)。
 
 ### 质量
 

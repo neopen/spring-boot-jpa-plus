@@ -62,7 +62,7 @@
 | --- | --- |
 | `annotation` | `Desensitize`、`Idempotent`、`RateLimit`、`RetryOnOptimisticLock`、`SlowLog`、`SysControllerLog`、`SysServiceLog` |
 | `desensitize` | `Desensitizes`、`DesensitizeType`、`DesensitizeModule` |
-| `response` | `ApiResult`、`JsonPageConverter`、`JsonPageResponseFactory`、`DefaultJsonPageResponseFactory` |
+| `response` | `ApiResult`、`ApiPageConverter`、`ApiPageResponseFactory`、`DefaultApiPageResponseFactory` |
 | `exception` | `RateLimitException` |
 | `cache` | `LRUCache` |
 
@@ -97,6 +97,7 @@
 | API-6 | ~~autoconfigure 包内 public 实现类较多~~（已解决：autoconfigure 的 11 个内部类型已补充 `@since` 与「内部实现，不承诺兼容」javadoc 标注） | 用户可能误用为 API | 已完成 |
 | API-7 | 0.9.0 新增公开注解 `LogicDeleteCascade` 用于声明逻辑删除级联（见 `persistence.logicdelete` 稳定 API） | 满足 1.0 前不新增公开类型的约束例外，已登记评审清单 | 已登记 |
 | API-8 | ~~`extension` 模块定位与 1.0 冻结范围冲突~~（已解决：定为可选模块，移出 1.0 冻结基线，仅修缺陷与安全） | 可选模块若纳入冻结会增加 1.0 兼容面 | 已完成 |
+| API-9 | ~~`JsonPage*` 前缀与 `ApiResult` 不一致，单参 `convert(List)` 返回 `count = 0`~~（已解决：1.0.0-SNAPSHOT 更名为 `ApiPageConverter` / `ApiPageResponseFactory` / `DefaultApiPageResponseFactory`，移除单参 `convert(List)`，列表响应用 `ApiResult.okList` 使 `count` 为 `null`，`total < 0` 校验统一到转换器） | 列表响应 `count = 0` 易被误读为总数为 0；命名前缀不统一 | 已完成 |
 
 ## 0.9 / 1.0 前 API 清理
 
@@ -104,6 +105,8 @@
 | --- | --- | --- |
 | `Json` → `ApiResult` | `extension.response` | 名称过于通用，易与 JSON 相关类型通配导入冲突 |
 | `getSucc` / `getSuccs` / `getError` / `getJson` → `ok` / `okList` / `fail` / `of` | `extension.response` | 静态工厂统一为 `ok` / `fail` 风格，去掉不规范缩写 |
+| `JsonPageConverter` / `JsonPageResponseFactory` / `DefaultJsonPageResponseFactory` → `ApiPage*` | `extension.response` | 与 `ApiResult` 统一命名前缀 |
+| 移除 `ApiPageConverter#convert(List<T>)`，普通列表改用 `ApiResult.okList` | `extension.response` | 消除 `count = 0` 与“总数为 0”的语义歧义 |
 
 以上变更位于 `extension` 可选模块，仍按「不兼容变更」记录在 CHANGELOG 与 MIGRATION 中。
 
@@ -139,7 +142,7 @@
 2. 所有公开 API 标注 `@since`，内部类型在 Javadoc 中显式写明「内部实现，不承诺兼容」。
 3. 1.0.0-SNAPSHOT 是最后一个允许破坏性调整的窗口；冻结后破坏性变更仅允许出现在主版本，并在 CHANGELOG 的「不兼容变更」段落列明迁移方式。
 4. 冻结基线：以本文档列出的 `core`、`autoconfigure`（`JpaPlusProperties`、`JpaPlusRoutingDataSource`）与 `convert` 稳定 / 扩展点类型为准，名称以 1.0.0-SNAPSHOT 为准（含 `ApiResult` 更名）；`extension` 模块与 `autoconfigure` 内部类型不纳入兼容承诺。
-5. 校验方式：1.0.0 发布前执行一次全量公开 API 与 0.9.0 的差异核对，确认除 [MIGRATION.md](MIGRATION.md) 已登记的 `Json` → `ApiResult` 外无其他签名变化；后续在 CI 中引入二进制兼容检查（如 japicmp 对比 1.0.0 基线制品），作为 1.x 的常规门禁。
+5. 校验方式：1.0.0 发布前执行一次全量公开 API 与 0.9.0 的差异核对，确认除 [MIGRATION.md](MIGRATION.md) 已登记的 `Json` → `ApiResult` 与 `JsonPage*` → `ApiPage*` 外无其他签名变化；后续在 CI 中引入二进制兼容检查（如 japicmp 对比 1.0.0 基线制品），作为 1.x 的常规门禁。
 
 ## 弃用与移除政策
 
