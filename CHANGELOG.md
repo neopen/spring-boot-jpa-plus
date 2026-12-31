@@ -37,6 +37,8 @@
 - `extension` 模块明确为可选模块，不纳入 1.0 冻结基线，仅修缺陷与安全问题。
 - README 中幂等重复提交的异常描述修正为 `IllegalStateException`（与 0.8 起的实现一致）。
 - 示例工程 `PageParam` 保持 Web 绑定职责，分页转换改为委托 core `PageParams`，统一每页上限 500 与排序字段校验；清理 `myStart()` 遗留方法与 `DEFAULT_SORT_FEILD` 拼写并补充单元测试。
+- `ApiResult` 移除无业务调用的 `sayClass` 工具方法，并将泛型转换相关的 `@SuppressWarnings` 收窄到具体工厂方法。
+- 示例工程商品与订单参数复制改用 `ParamMapper`（`ProductParam.active` 通过 `@ParamField` 映射 `isActive`，`OrderParam.orderProducts` 使用 `@ParamIgnore`）；SQL 属性到列名的排序转换抽取为 `SqlSortSupport`；租户与部门请求头解析集中到 `DemoContextInterceptor`，`DemoContext` 简化为独立 `ThreadLocal`，并新增 `DocumentFeatureApiTest` 验证上下文隔离与清理。
 
 ### 修复
 
