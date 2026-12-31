@@ -332,10 +332,43 @@
                     <artifactId>jacoco-maven-plugin</artifactId>
                     <version>${jacoco.version}</version>
                 </plugin>
+
+                <!-- 静态检查：SpotBugs，版本在 pluginManagement 统一管理 -->
+                <plugin>
+                    <groupId>com.github.spotbugs</groupId>
+                    <artifactId>spotbugs-maven-plugin</artifactId>
+                    <version>4.8.6.6</version>
+                </plugin>
             </plugins>
         </pluginManagement>
 
         <plugins>
+            <!--
+                静态检查：SpotBugs。
+
+                只阻断高优先级（High）问题，避免历史代码的样式类告警
+                阻塞构建；规则在 verify 阶段执行，`mvn verify` 与
+                `mvn install` 都会覆盖。
+            -->
+            <plugin>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+                <configuration>
+                    <effort>Max</effort>
+                    <threshold>High</threshold>
+                    <failOnError>true</failOnError>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>spotbugs-check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
             <!-- 发布源码包 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
