@@ -56,7 +56,7 @@
 
 ## extension 模块（可选，不纳入 1.0 冻结基线）
 
-`extension` 是独立发布、需单独引入的可选模块（`starter` 不聚合），当前类型如下，名称以 1.0.0-SNAPSHOT 为准：
+`extension` 是独立发布、需单独引入的可选模块（`starter` 不聚合），当前类型如下，名称以 1.0.0 为准：
 
 | 包 | 类型 |
 | --- | --- |
@@ -93,11 +93,11 @@
 | API-2 | ~~`condition.QueryCondition` 与 `query.QueryCondition` 同名~~（已解决：0.9 将 `query` 包的值类重命名为 `QueryCriterion`） | 通配导入时产生歧义 | 已完成 |
 | API-3 | ~~`MyLruCache` 与 `LRUCache` 并存~~（已解决：0.9 移除未使用的 `MyLruCache`，统一保留 `LRUCache`） | 职责重叠、命名不一致 | 已完成 |
 | API-4 | ~~`JpaPlusException` 语义未声明~~（已解决：Javadoc 已固定为「实体元数据非法、类型转换失败或反射调用异常」，并声明参数错误用 `IllegalArgumentException`、状态错误用 `IllegalStateException`） | 难以判断捕获边界 | 已完成 |
-| API-5 | ~~`Json` 名称过于通用~~（已解决：1.0.0-SNAPSHOT 重命名为 `ApiResult`，静态工厂统一为 `ok` / `okList` / `fail` / `of`，迁移方式见 [MIGRATION.md](MIGRATION.md)） | 通配导入易冲突、`getSucc` 缩写不直观 | 已完成 |
+| API-5 | ~~`Json` 名称过于通用~~（已解决：1.0.0 重命名为 `ApiResult`，静态工厂统一为 `ok` / `okList` / `fail` / `of`，迁移方式见 [MIGRATION.md](MIGRATION.md)） | 通配导入易冲突、`getSucc` 缩写不直观 | 已完成 |
 | API-6 | ~~autoconfigure 包内 public 实现类较多~~（已解决：autoconfigure 的 11 个内部类型已补充 `@since` 与「内部实现，不承诺兼容」javadoc 标注） | 用户可能误用为 API | 已完成 |
 | API-7 | 0.9.0 新增公开注解 `LogicDeleteCascade` 用于声明逻辑删除级联（见 `persistence.logicdelete` 稳定 API） | 满足 1.0 前不新增公开类型的约束例外，已登记评审清单 | 已登记 |
 | API-8 | ~~`extension` 模块定位与 1.0 冻结范围冲突~~（已解决：定为可选模块，移出 1.0 冻结基线，仅修缺陷与安全） | 可选模块若纳入冻结会增加 1.0 兼容面 | 已完成 |
-| API-9 | ~~`JsonPage*` 前缀与 `ApiResult` 不一致，单参 `convert(List)` 返回 `count = 0`~~（已解决：1.0.0-SNAPSHOT 更名为 `ApiPageConverter` / `ApiPageResponseFactory` / `DefaultApiPageResponseFactory`，移除单参 `convert(List)`，列表响应用 `ApiResult.okList` 使 `count` 为 `null`，`total < 0` 校验统一到转换器） | 列表响应 `count = 0` 易被误读为总数为 0；命名前缀不统一 | 已完成 |
+| API-9 | ~~`JsonPage*` 前缀与 `ApiResult` 不一致，单参 `convert(List)` 返回 `count = 0`~~（已解决：1.0.0 更名为 `ApiPageConverter` / `ApiPageResponseFactory` / `DefaultApiPageResponseFactory`，移除单参 `convert(List)`，列表响应用 `ApiResult.okList` 使 `count` 为 `null`，`total < 0` 校验统一到转换器） | 列表响应 `count = 0` 易被误读为总数为 0；命名前缀不统一 | 已完成 |
 
 ## 0.9 / 1.0 前 API 清理
 
@@ -140,11 +140,11 @@
 
 1. 稳定与扩展点类型只做新增，不做删除或签名修改；必须变更时先标记 `@Deprecated(forRemoval = true)` 并保留至少一个次版本。
 2. 所有公开 API 标注 `@since`，内部类型在 Javadoc 中显式写明「内部实现，不承诺兼容」。
-3. 1.0.0-SNAPSHOT 是最后一个允许破坏性调整的窗口；冻结后破坏性变更仅允许出现在主版本，并在 CHANGELOG 的「不兼容变更」段落列明迁移方式。
-4. 冻结基线：以本文档列出的 `core`、`autoconfigure`（`JpaPlusProperties`、`JpaPlusRoutingDataSource`）与 `convert` 稳定 / 扩展点类型为准，名称以 1.0.0-SNAPSHOT 为准（含 `ApiResult` 更名）；`extension` 模块与 `autoconfigure` 内部类型不纳入兼容承诺。
+3. 1.0.0 发布后公开 API 已冻结；破坏性变更仅允许出现在主版本，并在 CHANGELOG 的「不兼容变更」段落列明迁移方式。
+4. 冻结基线：以本文档列出的 `core`、`autoconfigure`（`JpaPlusProperties`、`JpaPlusRoutingDataSource`）与 `convert` 稳定 / 扩展点类型为准，名称以 1.0.0 为准（含 `ApiResult` 更名）；`extension` 模块与 `autoconfigure` 内部类型不纳入兼容承诺。
 5. 校验方式：1.0.0 发布前执行一次全量公开 API 与 0.9.0 的差异核对，确认除 [MIGRATION.md](MIGRATION.md) 已登记的 `Json` → `ApiResult` 与 `JsonPage*` → `ApiPage*` 外无其他签名变化；后续在 CI 中引入二进制兼容检查（如 japicmp 对比 1.0.0 基线制品），作为 1.x 的常规门禁。
 
-### 0.9.0 → 1.0.0-SNAPSHOT 公开 API 差异核对（2026-12-31）
+### 0.9.0 → 1.0.0 公开 API 差异核对（2026-12-31）
 
 核对方式：从 Maven Central 取 0.9.0 制品（`starter` 不聚合 `extension`，`extension` 单独从 Central 获取），与本仓库构建产出的 1.0.0-SNAPSHOT 制品逐一使用 `javap -protected -s` 输出 public / protected 类、方法、字段与泛型签名，按类规范化后逐行对比。
 

@@ -6,12 +6,12 @@
 
 ## 一、版本与坐标
 
-- [x] 根 `pom.xml`、6 个发布子模块与 benchmarks / demo 版本均为 `1.0.0-SNAPSHOT`（CI 会执行 `versions:set`，无需手改发布版本）
-- [ ] 标签为 `v1.0.0`（发布定稿时创建并推送）
-- [ ] `CHANGELOG.md` 的「未发布（1.0.0-SNAPSHOT）」段落改为「1.0.0 (发布日期)」，依赖坐标更新为 `1.0.0`
+- [x] 发布提交中根 `pom.xml`、6 个发布子模块与 benchmarks / demo 版本统一为 `1.0.0`；发布完成后 `main` 切换为 `1.1.0-SNAPSHOT`
+- [x] 标签为 `v1.0.0`（2026-12-31 创建并推送至 `origin`，触发发布流水线）
+- [x] `CHANGELOG.md` 的「未发布（1.0.0-SNAPSHOT）」段落改为「1.0.0 (2026-12-31)」，依赖坐标更新为 `1.0.0`
 - [x] `MIGRATION.md` 覆盖 0.9.0 → 1.0.0 的变更（`Json` → `ApiResult`、`JsonPage*` → `ApiPage*`、移除单参 `convert(List)`、列表 `count` 改为 `null`、自动配置 Bean 名变更）
-- [ ] README（中英文）版本说明更新为 `1.0.0`
-- [ ] 官网版本页（jpa-website 仓库 `version.md` / `en/version.md`）发布时由「1.0.0-SNAPSHOT（开发中）」切换为「1.0.0 已发布」并同步日期
+- [x] README（中英文）版本说明更新为 `1.0.0`
+- [x] 官网版本页（jpa-website 仓库 `version.md` / `en/version.md`）切换为「1.0.0 已发布」并同步日期，新增 0.9 → 1.0 中英文迁移指南
 - [x] 无遗留的 `0.8.1` / `0.9.0-SNAPSHOT` 引用（CHANGELOG 历史段落除外）
 
 ## 二、构建与测试
@@ -46,8 +46,8 @@
 - [x] `MIGRATION.md` 已覆盖 0.9.0 → 1.0.0 迁移步骤
 - [x] `API-REVIEW.md` 已写入 1.0 冻结基线、弃用与移除政策，以及 0.9.0 → 1.0.0-SNAPSHOT 公开 API 差异核对结论
 - [x] 官网 1.0 变更（`ApiResult` / `ApiPage*`、列表 `count` 语义、版本状态）已同步并通过 `npm run build`
-- [ ] README（中英文）版本说明更新为 `1.0.0`
-- [ ] 官网文档（jpa-website 仓库）发布时同步 1.0.0：版本页、迁移指南入口、API 索引与示例，并再次执行 `npm run build`
+- [x] README（中英文）版本说明更新为 `1.0.0`
+- [x] 官网文档（jpa-website 仓库）同步 1.0.0：版本页、0.9 → 1.0 迁移指南入口、API 索引与示例，并执行 `npm run build` 通过
 
 ## 六、兼容性验证
 
@@ -65,16 +65,20 @@
 | MySQL 8.4 / PostgreSQL 16 方言用例（Docker 环境） | 10 个用例全部通过（`MySqlDialectIntegrationTest` 5 + `PostgreSqlDialectIntegrationTest` 5） |
 | 示例工程全量 `mvn test` | 全绿，59 个测试 |
 | `mvn verify -Pcentral -Dgpg.skip=true`（跳过测试） | 全绿，sources / javadoc 制品生成正常，许可证聚合与源文件头检查通过 |
+| `v1.0.0` 发布流水线（`Publish Maven Packages`） | 全绿 14m04s：测试、Central、GitHub Packages、GitHub Release 全部成功 |
+| Maven Central 1.0.0 制品 | 父 POM、starter POM / jar、core / convert / autoconfigure / extension 的 sources 与 javadoc 可解析 |
+| `starter:1.0.0` 空项目启动冒烟 | 通过，自动配置 Bean 与 JPA / H2 初始化正常 |
+| 官网部署（`Deploy Docs`） | 成功，1.0.0 版本文档与 0.9 → 1.0 迁移指南已上线 |
 | 公开 API 差异核对（0.9.0 vs 1.0.0-SNAPSHOT） | `core` / `convert` / `autoconfigure` 无差异，`extension` 仅已登记变更 |
 | 0.9.0 空项目引入 starter 启动冒烟 | 通过（依赖解析自 Maven Central，自动配置生效） |
 
 ## 七、发布后验证
 
-- [ ] Central 可解析 `io.github.neopen:spring-boot-jpa-plus-starter:1.0.0`（发布后核验 POM、5 个模块的 sources 与 javadoc）
-- [ ] 新建空 Spring Boot 项目引入 `starter:1.0.0`，启动无报错、自动配置生效
-- [ ] GitHub Packages 同步可拉取（需认证 token 核验，以发布流水线日志为准）
-- [ ] GitHub Release 已生成并附带发布说明（`v1.0.0`）
-- [ ] 官网版本页、README 与 Maven Central 版本一致；确定 `main` 下一版本（如 `1.1.0-SNAPSHOT`）并启用 1.x 语义化版本承诺
+- [x] Central 可解析 `io.github.neopen:spring-boot-jpa-plus-starter:1.0.0`（2026-12-31 核验：父 POM、starter POM / jar、core / convert / autoconfigure / extension 的 sources 与 javadoc 均返回 200）
+- [x] 新建空 Spring Boot 项目引入 `starter:1.0.0`，启动无报错、自动配置生效（2026-12-31：`SmokeApplicationTests` 通过，JPA 与 H2 正常初始化，自动配置 Bean 注册正常）
+- [x] GitHub Packages 同步可拉取（2026-12-31 发布流水线 `Publish to GitHub Packages` 步骤成功；认证拉取以 token 为准）
+- [x] GitHub Release 已生成并附带发布说明（`v1.0.0`，2026-12-31 发布）
+- [x] 官网版本页、README 与 Maven Central 版本一致；`main` 下一版本切换为 `1.1.0-SNAPSHOT`，启用 1.x 语义化版本承诺
 
 ## 八、回滚预案
 
