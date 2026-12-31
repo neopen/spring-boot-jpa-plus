@@ -15,6 +15,7 @@
  */
 package io.github.neopen.demo.bean.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.github.neopen.core.persistence.logicdelete.LogicDelete;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -54,7 +55,13 @@ public class ArchiveFile {
     @Column(name = "file_name", nullable = false, length = 128)
     private String name;
 
-    /** 所属目录。 */
+    /**
+     * 所属目录。
+     *
+     * <p>与 {@link ArchiveFolder#getFiles()} 构成双向关联，序列化时忽略
+     * 避免循环引用，目录信息由目录接口单独返回。</p>
+     */
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "folder_id", nullable = false)
     private ArchiveFolder folder;
