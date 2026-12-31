@@ -47,7 +47,7 @@
 - 示例工程商品与订单参数复制改用 `ParamMapper`（`ProductParam.active` 通过 `@ParamField` 映射 `isActive`，`OrderParam.orderProducts` 使用 `@ParamIgnore`）；SQL 属性到列名的排序转换抽取为 `SqlSortSupport`；租户与部门请求头解析集中到 `DemoContextInterceptor`，`DemoContext` 简化为独立 `ThreadLocal`，并新增 `DocumentFeatureApiTest` 验证上下文隔离与清理。
 - 完成 0.9.0 → 1.0.0-SNAPSHOT 公开 API 差异核对：`core` / `convert` / `autoconfigure` 无差异，`extension` 差异仅限已登记更名与单参 `convert(List)` 移除，记录见 `API-REVIEW.md`。
 - 更新 `osv-scanner.toml`，将 Spring Boot 3.5.16 / Spring Framework 6.2.19 尚无 3.x 开源修复版本的 4 个公告（`GHSA-qrf8-rpgm-gx6r`、`GHSA-96vf-qc2m-7q49`、`GHSA-53cv-4frm-9p27`、`GHSA-cqhh-73qg-8434`）登记为豁免并写明原因与复查日期；`Dependency Scan` 工作流在 `osv-scanner.toml` 变更时触发。
-- `RELEASE_CHECKLIST.md` 更新为 1.0.0 发布前检查清单，记录 1.0 冻结核对、全量构建与方言用例、sources / javadoc 制品与许可证检查结果，并列出发布前仍需完成的 README / 官网版本切换、CI 回归与打标签步骤。
+- `RELEASE_CHECKLIST.md` 更新为 1.0.0 发布前检查清单，记录 1.0 冻结核对、全量构建与方言用例、sources / javadoc 制品与许可证检查、推送后的兼容矩阵 / OSV / CodeQL 回归结果，并列出发布前仍需完成的 README / 官网版本切换与打标签步骤。
 
 ### 修复
 

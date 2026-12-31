@@ -207,7 +207,7 @@ P3 进展（2026-11-22）：
 | --- | --- | --- | --- |
 | Q1 | 提升覆盖率门槛 | core ≥ 73%（基线 74.04%）、autoconfigure ≥ 80%（基线 81.57%） | 已完成 |
 | Q2 | 全量构建与静态检查 | `mvn verify` 全绿（单元测试、SpotBugs、Javadoc 严格模式、覆盖率门槛），示例工程 59 个测试通过 | 每次提交执行 |
-| Q3 | CI 质量门禁回归 | 兼容矩阵、OSV 漏洞扫描、基准回归门槛、CodeQL 全部通过 | 进行中（2026-12-31：基准回归与 CodeQL 通过；OSV 因新增 4 条 Spring Boot 3.5.16 / Spring Framework 6.2.19 无 3.x 开源修复版本公告已更新 `osv-scanner.toml`，待推送后复扫；兼容矩阵待 1.0 提交推送后运行） |
+| Q3 | CI 质量门禁回归 | 兼容矩阵、OSV 漏洞扫描、基准回归门槛、CodeQL 全部通过 | 已完成（2026-12-31：推送后 `Compatibility` 5 组组合与 `Dependency Scan` 复扫通过，基准回归与 CodeQL 已有通过记录；OSV 新增 4 条 3.x 无开源修复公告已登记豁免） |
 | Q4 | `extension` 模块政策落地 | 文档标明可选模块与非核心定位，仅修缺陷与安全，不新增能力 | 已完成（仓库 API-REVIEW 与官网已同步） |
 
 ### 三、文档与发布（P1）
@@ -216,7 +216,7 @@ P3 进展（2026-11-22）：
 | --- | --- | --- | --- |
 | D1 | 官网同步 1.0 变更 | 版本页写明「最新发布 0.9.0 / main 为 1.0.0-SNAPSHOT」、`ApiResult` 示例与 API 索引更新，`npm run build` 通过 | 已完成（2026-12-31，官网仓库另行提交） |
 | D2 | 0.9.0 发布后验证 | Central 制品可解析、GitHub Release 已生成、空项目引入 starter 冒烟通过 | 已完成（2026-12-31：Central、Release、空项目启动冒烟均通过；仅 GitHub Packages 需认证后核验） |
-| D3 | 1.0.0 发布准备 | 更新 RELEASE_CHECKLIST，全量 `mvn verify` 与兼容矩阵通过后打 `v1.0.0` 标签 | 进行中（2026-12-31：`RELEASE_CHECKLIST.md` 更新为 1.0.0，本地全量 `verify`、方言用例与 `-Pcentral` 制品/许可证检查通过；待推送后确认兼容矩阵与 OSV 复扫，满足 1.0 进入条件后打 `v1.0.0` 标签） |
+| D3 | 1.0.0 发布准备 | 更新 RELEASE_CHECKLIST，全量 `mvn verify` 与兼容矩阵通过后打 `v1.0.0` 标签 | 进行中（2026-12-31：`RELEASE_CHECKLIST.md` 更新为 1.0.0，本地全量 `verify`、方言用例、`-Pcentral` 制品/许可证检查与推送后的兼容矩阵、OSV 复扫均通过；待 R1 反馈观察窗口满足后完成 README/官网版本切换并打 `v1.0.0` 标签） |
 
 ### 四、反馈观察（P1）
 

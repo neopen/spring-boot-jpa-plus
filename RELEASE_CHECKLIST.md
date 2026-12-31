@@ -51,11 +51,11 @@
 
 ## 六、兼容性验证
 
-- [ ] JDK 17 / 21 × Spring Boot 3.2–3.5 矩阵 CI 通过（`Compatibility` 工作流在 1.0 提交推送后执行）
+- [x] JDK 17 / 21 × Spring Boot 3.2–3.5 矩阵 CI 通过（2026-12-31 推送后 `Compatibility` 5 组组合全部通过）
 - [x] H2 覆盖主流程，MySQL / PostgreSQL 方言用例在 Docker 环境真实执行通过
-- [ ] OSV-Scanner 依赖漏洞扫描通过（2026-12-31 更新 `osv-scanner.toml`，记录 4 个 Spring Boot 3.5.16 / Spring Framework 6.2.19 尚无 3.x 开源修复版本的公告；待推送后复扫确认）
+- [x] OSV-Scanner 依赖漏洞扫描通过（2026-12-31 更新 `osv-scanner.toml`，记录 4 个 Spring Boot 3.5.16 / Spring Framework 6.2.19 尚无 3.x 开源修复版本的公告；推送后 `Dependency Scan` 复扫通过）
 - [x] `FilterChainBenchmark` 基准回归门槛通过（最近一次定时任务 2026-12-28 成功）
-- [x] `CodeQL` 通过（最近一次定时任务 2026-12-25 成功）
+- [x] `CodeQL` 通过（2026-12-31 推送后扫描通过）
 
 ### 验证记录（2026-12-31）
 
