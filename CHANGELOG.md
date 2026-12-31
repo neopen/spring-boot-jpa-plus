@@ -36,6 +36,7 @@
 - `core` 行覆盖率门槛由 70% 提升至 73%，`autoconfigure` 由 72% 提升至 80%（0.9.0 基线为 74.04% / 81.57%）。
 - `extension` 模块明确为可选模块，不纳入 1.0 冻结基线，仅修缺陷与安全问题。
 - README 中幂等重复提交的异常描述修正为 `IllegalStateException`（与 0.8 起的实现一致）。
+- 示例工程 `PageParam` 保持 Web 绑定职责，分页转换改为委托 core `PageParams`，统一每页上限 500 与排序字段校验；清理 `myStart()` 遗留方法与 `DEFAULT_SORT_FEILD` 拼写并补充单元测试。
 
 ### 修复
 
