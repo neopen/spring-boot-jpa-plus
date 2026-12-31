@@ -28,7 +28,7 @@ import io.github.neopen.demo.bean.vo.ProductVo;
 import io.github.neopen.demo.persistence.repo.ProductRepo;
 import io.github.neopen.demo.service.support.AbstractProductService;
 import io.github.neopen.extension.response.ApiResult;
-import io.github.neopen.extension.response.JsonPageConverter;
+import io.github.neopen.extension.response.ApiPageConverter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -99,17 +99,17 @@ public class ProductHqlServiceImpl extends AbstractProductService {
      * 创建 HQL 商品服务。
      *
      * @param productRepo       商品数据仓库
-     * @param jsonPageConverter 分页响应转换器
+     * @param apiPageConverter 分页响应转换器
      * @param hqlExecutor       HQL 执行器
      * @param sqlExecutor       原生 SQL 执行器
      */
     public ProductHqlServiceImpl(
             ProductRepo productRepo,
-            JsonPageConverter jsonPageConverter,
+            ApiPageConverter apiPageConverter,
             JpaPlusHqlExecutor hqlExecutor,
             JpaPlusSqlExecutor sqlExecutor
     ) {
-        super(productRepo, jsonPageConverter);
+        super(productRepo, apiPageConverter);
         this.hqlExecutor = hqlExecutor;
         this.sqlExecutor = sqlExecutor;
     }
@@ -142,7 +142,7 @@ public class ProductHqlServiceImpl extends AbstractProductService {
                 pageable
         );
 
-        return jsonPageConverter.convert(
+        return apiPageConverter.convert(
                 batchParseVo(productPage.getContent()),
                 productPage.getTotalElements()
         );
@@ -153,9 +153,7 @@ public class ProductHqlServiceImpl extends AbstractProductService {
     public ApiResult<List<ProductVo>> getList(ProductQueryParam param) throws Exception {
         HqlWrapper<Product> wrapper = buildWrapper(param).orderByAsc("id");
 
-        return jsonPageConverter.convert(
-                batchParseVo(hqlExecutor.queryForList(wrapper))
-        );
+        return ApiResult.okList(batchParseVo(hqlExecutor.queryForList(wrapper)));
     }
 
     /** {@inheritDoc} */

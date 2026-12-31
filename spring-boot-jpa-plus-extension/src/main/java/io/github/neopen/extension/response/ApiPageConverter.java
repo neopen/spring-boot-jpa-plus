@@ -22,22 +22,29 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * JSON 分页响应转换器。
+ * API 分页响应转换器。
  *
- * <p>将视图对象列表或 Spring Data {@link Page} 包装为统一分页响应，
- * 并通过 {@link JsonPageResponseFactory} 扩展响应创建规则。</p>
+ * <p>将当前页数据或 Spring Data {@link Page} 包装为统一分页响应，
+ * 并通过 {@link ApiPageResponseFactory} 扩展响应创建规则。</p>
+ *
+ * <p>普通列表接口没有总记录数，请直接使用 {@link ApiResult#okList(Object)}
+ * （{@code count} 为 {@code null}），仅分页场景使用本转换器，
+ * 避免返回 {@code count = 0} 这类有歧义的列表响应。</p>
  *
  * <p>本类不负责实体转换、数据库查询或 HTTP 请求处理。</p>
  *
+ * <p>1.0.0 起由 {@code ApiPageConverter} 更名为 {@code ApiPageConverter}，
+ * 并移除将 {@code count} 固定为 0 的单参数 {@code convert(List)} 重载。</p>
+ *
  * @author neopen
- * @since 0.1.0
+ * @since 1.0.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */
-public class JsonPageConverter {
+public class ApiPageConverter {
 
     /** 实际创建响应对象的工厂。 */
-    private final JsonPageResponseFactory responseFactory;
+    private final ApiPageResponseFactory responseFactory;
 
     /**
      * 创建分页响应转换器。
@@ -45,8 +52,8 @@ public class JsonPageConverter {
      * @param responseFactory 分页响应工厂，不能为 {@code null}
      * @throws NullPointerException 响应工厂为 {@code null}
      */
-    public JsonPageConverter(
-            JsonPageResponseFactory responseFactory) {
+    public ApiPageConverter(
+            ApiPageResponseFactory responseFactory) {
 
         this.responseFactory = Objects.requireNonNull(
                 responseFactory,
@@ -55,12 +62,12 @@ public class JsonPageConverter {
     }
 
     /**
-     * VO 列表包装为分页响应。
+     * 当前页数据包装为分页响应。
      *
      * @param <V>   视图对象类型
      * @param data  当前页数据；为 {@code null} 时按空列表处理
      * @param total 总记录数，不能小于 0
-     * @return JSON 分页响应
+     * @return 分页响应
      * @throws IllegalArgumentException 总记录数小于 0
      */
     public <V> ApiResult<List<V>> convert(
@@ -80,27 +87,11 @@ public class JsonPageConverter {
     }
 
     /**
-     * VO 列表包装为分页响应。
-     *
-     * @param <V>  视图对象类型
-     * @param data 当前页数据；为 {@code null} 时按空列表处理
-     * @return 总记录数为 0 的 JSON 分页响应
-     */
-    public <V> ApiResult<List<V>> convert(
-            List<V> data) {
-
-        return responseFactory.create(
-                data == null ? Collections.emptyList() : data,
-                0
-        );
-    }
-
-    /**
      * 将 Spring Data 分页对象包装为分页响应。
      *
      * @param <V>  视图对象类型
      * @param page 分页对象；为 {@code null} 时返回空分页响应
-     * @return JSON 分页响应
+     * @return 分页响应
      */
     public <V> ApiResult<List<V>> convert(Page<V> page) {
 

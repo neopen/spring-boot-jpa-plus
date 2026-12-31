@@ -24,7 +24,7 @@ import io.github.neopen.demo.bean.vo.ProductVo;
 import io.github.neopen.demo.persistence.repo.ProductRepo;
 import io.github.neopen.demo.service.support.AbstractProductService;
 import io.github.neopen.extension.response.ApiResult;
-import io.github.neopen.extension.response.JsonPageConverter;
+import io.github.neopen.extension.response.ApiPageConverter;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -58,13 +58,13 @@ public class ProductJpaServiceImpl extends AbstractProductService {
      * 创建 JPA 商品服务。
      *
      * @param productRepo       商品数据仓库
-     * @param jsonPageConverter 分页响应转换器
+     * @param apiPageConverter 分页响应转换器
      */
     public ProductJpaServiceImpl(
             ProductRepo productRepo,
-            JsonPageConverter jsonPageConverter
+            ApiPageConverter apiPageConverter
     ) {
-        super(productRepo, jsonPageConverter);
+        super(productRepo, apiPageConverter);
     }
 
     /** {@inheritDoc} */
@@ -88,7 +88,7 @@ public class ProductJpaServiceImpl extends AbstractProductService {
                 pageable
         );
 
-        return jsonPageConverter.convert(
+        return apiPageConverter.convert(
                 batchParseVo(productPage.getContent()),
                 productPage.getTotalElements()
         );
@@ -97,12 +97,10 @@ public class ProductJpaServiceImpl extends AbstractProductService {
     /** {@inheritDoc} */
     @Override
     public ApiResult<List<ProductVo>> getList(ProductQueryParam param) throws Exception {
-        return jsonPageConverter.convert(
-                batchParseVo(productRepo.findAll(
-                        buildSpecification(param),
-                        Sort.by(Sort.Direction.ASC, "id")
-                ))
-        );
+        return ApiResult.okList(batchParseVo(productRepo.findAll(
+                buildSpecification(param),
+                Sort.by(Sort.Direction.ASC, "id")
+        )));
     }
 
     /** {@inheritDoc} */

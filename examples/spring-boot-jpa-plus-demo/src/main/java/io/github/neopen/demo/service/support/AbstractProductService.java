@@ -25,7 +25,7 @@ import io.github.neopen.demo.bean.vo.ProductStockSummaryVo;
 import io.github.neopen.demo.bean.vo.ProductVo;
 import io.github.neopen.demo.persistence.repo.ProductRepo;
 import io.github.neopen.demo.service.ProductService;
-import io.github.neopen.extension.response.JsonPageConverter;
+import io.github.neopen.extension.response.ApiPageConverter;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -59,20 +59,20 @@ public abstract class AbstractProductService
     protected final ProductRepo productRepo;
 
     /** 分页响应转换器。 */
-    protected final JsonPageConverter jsonPageConverter;
+    protected final ApiPageConverter apiPageConverter;
 
     /**
      * 创建商品服务公共实现。
      *
      * @param productRepo       商品数据仓库
-     * @param jsonPageConverter 分页响应转换器
+     * @param apiPageConverter 分页响应转换器
      */
     protected AbstractProductService(
             ProductRepo productRepo,
-            JsonPageConverter jsonPageConverter
+            ApiPageConverter apiPageConverter
     ) {
         this.productRepo = productRepo;
-        this.jsonPageConverter = jsonPageConverter;
+        this.apiPageConverter = apiPageConverter;
     }
 
     /** {@inheritDoc} */

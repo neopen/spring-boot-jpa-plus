@@ -143,6 +143,7 @@ class ProductApiTest {
 
         mockMvc.perform(get("/product/sql/list").param("productName", "SQL"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.count").isEmpty())
                 .andExpect(jsonPath("$.data.length()").value(1));
 
         mockMvc.perform(get("/product/sql/" + id))

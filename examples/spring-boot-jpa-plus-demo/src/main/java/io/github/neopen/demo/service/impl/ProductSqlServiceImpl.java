@@ -27,7 +27,7 @@ import io.github.neopen.demo.persistence.repo.ProductRepo;
 import io.github.neopen.demo.service.support.AbstractProductService;
 import io.github.neopen.demo.support.SqlSortSupport;
 import io.github.neopen.extension.response.ApiResult;
-import io.github.neopen.extension.response.JsonPageConverter;
+import io.github.neopen.extension.response.ApiPageConverter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -103,15 +103,15 @@ public class ProductSqlServiceImpl extends AbstractProductService {
      * 创建 SQL 商品服务。
      *
      * @param productRepo       商品数据仓库
-     * @param jsonPageConverter 分页响应转换器
+     * @param apiPageConverter 分页响应转换器
      * @param sqlExecutor       原生 SQL 执行器
      */
     public ProductSqlServiceImpl(
             ProductRepo productRepo,
-            JsonPageConverter jsonPageConverter,
+            ApiPageConverter apiPageConverter,
             JpaPlusSqlExecutor sqlExecutor
     ) {
-        super(productRepo, jsonPageConverter);
+        super(productRepo, apiPageConverter);
         this.sqlExecutor = sqlExecutor;
     }
 
@@ -140,7 +140,7 @@ public class ProductSqlServiceImpl extends AbstractProductService {
                 pageable(param)
         );
 
-        return jsonPageConverter.convert(
+        return apiPageConverter.convert(
                 batchParseVo(productPage.getContent()),
                 productPage.getTotalElements()
         );
@@ -151,7 +151,7 @@ public class ProductSqlServiceImpl extends AbstractProductService {
     public ApiResult<List<ProductVo>> getList(ProductQueryParam param) throws Exception {
         SqlWrapper wrapper = buildWrapper(param).orderByAsc("id");
 
-        return jsonPageConverter.convert(
+        return ApiResult.okList(
                 batchParseVo(sqlExecutor.queryForList(wrapper, Product.class))
         );
     }

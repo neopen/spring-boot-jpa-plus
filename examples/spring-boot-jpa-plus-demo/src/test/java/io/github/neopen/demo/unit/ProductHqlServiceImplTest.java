@@ -26,7 +26,7 @@ import io.github.neopen.demo.persistence.repo.ProductRepo;
 import io.github.neopen.demo.service.impl.ProductHqlServiceImpl;
 import io.github.neopen.demo.support.TestDataFactory;
 import io.github.neopen.extension.response.ApiResult;
-import io.github.neopen.extension.response.JsonPageConverter;
+import io.github.neopen.extension.response.ApiPageConverter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -72,7 +72,7 @@ class ProductHqlServiceImplTest {
     private JpaPlusSqlExecutor sqlExecutor;
 
     @Mock
-    private JsonPageConverter jsonPageConverter;
+    private ApiPageConverter apiPageConverter;
 
     private ProductHqlServiceImpl productService;
 
@@ -80,7 +80,7 @@ class ProductHqlServiceImplTest {
     void setUp() {
         productService = new ProductHqlServiceImpl(
                 productRepo,
-                jsonPageConverter,
+                apiPageConverter,
                 hqlExecutor,
                 sqlExecutor
         );
@@ -136,7 +136,7 @@ class ProductHqlServiceImplTest {
                 .thenReturn(page);
 
         ApiResult<List<ProductVo>> response = ApiResult.ok(List.of());
-        doReturn(response).when(jsonPageConverter).convert(anyList(), anyLong());
+        doReturn(response).when(apiPageConverter).convert(anyList(), anyLong());
 
         ProductQueryParam param = new ProductQueryParam();
         param.setProductName("键盘");

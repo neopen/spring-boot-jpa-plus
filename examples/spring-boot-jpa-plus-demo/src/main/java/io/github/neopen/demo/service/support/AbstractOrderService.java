@@ -28,7 +28,7 @@ import io.github.neopen.demo.bean.vo.OrderVo;
 import io.github.neopen.demo.persistence.repo.OrderRepo;
 import io.github.neopen.demo.service.OrderProductService;
 import io.github.neopen.demo.service.OrderService;
-import io.github.neopen.extension.response.JsonPageConverter;
+import io.github.neopen.extension.response.ApiPageConverter;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -56,23 +56,23 @@ public abstract class AbstractOrderService
     protected final OrderProductService orderProductService;
 
     /** 分页响应转换器。 */
-    protected final JsonPageConverter jsonPageConverter;
+    protected final ApiPageConverter apiPageConverter;
 
     /**
      * 创建订单服务公共实现。
      *
      * @param orderRepo           订单数据仓库
      * @param orderProductService 订单项业务服务
-     * @param jsonPageConverter   分页响应转换器
+     * @param apiPageConverter   分页响应转换器
      */
     protected AbstractOrderService(
             OrderRepo orderRepo,
             OrderProductService orderProductService,
-            JsonPageConverter jsonPageConverter
+            ApiPageConverter apiPageConverter
     ) {
         this.orderRepo = orderRepo;
         this.orderProductService = orderProductService;
-        this.jsonPageConverter = jsonPageConverter;
+        this.apiPageConverter = apiPageConverter;
     }
 
     /** {@inheritDoc} */

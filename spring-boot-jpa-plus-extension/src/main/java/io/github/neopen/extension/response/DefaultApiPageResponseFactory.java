@@ -15,43 +15,36 @@
  */
 package io.github.neopen.extension.response;
 
-
 import java.util.List;
 
 /**
- * 默认 JSON 分页响应工厂。
+ * 默认 API 分页响应工厂。
  *
- * <p>使用项目统一的 {@link ApiResult} 作为响应结构。</p>
+ * <p>使用项目统一的 {@link ApiResult} 作为响应结构；总记录数不小于 0
+ * 的校验统一由 {@link ApiPageConverter} 完成，本类不做重复校验。</p>
+ *
+ * <p>1.0.0 起由 {@code DefaultApiPageResponseFactory} 更名为
+ * {@code DefaultApiPageResponseFactory}。</p>
  *
  * @author neopen
- * @since 0.1.0
+ * @since 1.0.0
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
  * @see <a href="https://jpa.helpenx.com">官网</a>
  */
-public class DefaultJsonPageResponseFactory
-        implements JsonPageResponseFactory {
+public class DefaultApiPageResponseFactory
+        implements ApiPageResponseFactory {
 
     /**
      * 创建默认实例。
      */
-    public DefaultJsonPageResponseFactory() {
+    public DefaultApiPageResponseFactory() {
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @throws IllegalArgumentException 总记录数小于 0
-     */
+    /** {@inheritDoc} */
     @Override
     public <V> ApiResult<List<V>> create(
             List<V> data,
             long total) {
-
-        if (total < 0) {
-            throw new IllegalArgumentException(
-                    "分页总记录数不能小于 0"
-            );
-        }
 
         return ApiResult.ok(data, total);
     }

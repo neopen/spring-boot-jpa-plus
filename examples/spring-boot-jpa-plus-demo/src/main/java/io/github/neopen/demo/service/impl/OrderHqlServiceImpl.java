@@ -25,7 +25,7 @@ import io.github.neopen.demo.persistence.repo.OrderRepo;
 import io.github.neopen.demo.service.OrderProductService;
 import io.github.neopen.demo.service.support.AbstractOrderService;
 import io.github.neopen.extension.response.ApiResult;
-import io.github.neopen.extension.response.JsonPageConverter;
+import io.github.neopen.extension.response.ApiPageConverter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -54,16 +54,16 @@ public class OrderHqlServiceImpl extends AbstractOrderService {
      *
      * @param orderRepo           订单数据仓库
      * @param orderProductService 订单项业务服务
-     * @param jsonPageConverter   分页响应转换器
+     * @param apiPageConverter   分页响应转换器
      * @param hqlExecutor         HQL 执行器
      */
     public OrderHqlServiceImpl(
             OrderRepo orderRepo,
             OrderProductService orderProductService,
-            JsonPageConverter jsonPageConverter,
+            ApiPageConverter apiPageConverter,
             JpaPlusHqlExecutor hqlExecutor
     ) {
-        super(orderRepo, orderProductService, jsonPageConverter);
+        super(orderRepo, orderProductService, apiPageConverter);
         this.hqlExecutor = hqlExecutor;
     }
 
@@ -75,7 +75,7 @@ public class OrderHqlServiceImpl extends AbstractOrderService {
                 pageable(param)
         );
 
-        return jsonPageConverter.convert(
+        return apiPageConverter.convert(
                 parseVoList(orderPage.getContent()),
                 orderPage.getTotalElements()
         );
@@ -86,9 +86,7 @@ public class OrderHqlServiceImpl extends AbstractOrderService {
     public ApiResult<List<OrderVo>> getList(OrderQueryParam param) throws Exception {
         HqlWrapper<Order> wrapper = buildWrapper(param).orderByDesc("id");
 
-        return jsonPageConverter.convert(
-                parseVoList(hqlExecutor.queryForList(wrapper))
-        );
+        return ApiResult.okList(parseVoList(hqlExecutor.queryForList(wrapper)));
     }
 
     /** {@inheritDoc} */

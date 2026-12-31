@@ -46,13 +46,13 @@ public class JpaPlusBeanChecker implements ApplicationRunner {
         System.out.println("========== JPA Plus Bean 检查 ==========");
 
         System.out.println(
-                "JsonPageConverter: " +
-                applicationContext.containsBean("jsonPageConverter")
+                "ApiPageConverter: " +
+                applicationContext.containsBean("apiPageConverter")
         );
 
         System.out.println(
-                "JsonPageResponseFactory: " +
-                applicationContext.containsBean("jsonPageResponseFactory")
+                "ApiPageResponseFactory: " +
+                applicationContext.containsBean("apiPageResponseFactory")
         );
     }
 }

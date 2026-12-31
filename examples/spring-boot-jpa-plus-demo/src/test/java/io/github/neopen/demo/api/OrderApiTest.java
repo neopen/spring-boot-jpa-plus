@@ -75,6 +75,7 @@ class OrderApiTest {
 
         mockMvc.perform(get("/order/hql/list").param("orderNo", "API-"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.count").isEmpty())
                 .andExpect(jsonPath("$.data.length()").value(1));
 
         mockMvc.perform(get("/order/sql/page").param("orderNo", "API-"))
@@ -85,6 +86,7 @@ class OrderApiTest {
 
         mockMvc.perform(get("/order/sql/list").param("orderNo", "API-"))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.count").isEmpty())
                 .andExpect(jsonPath("$.data.length()").value(1));
 
         mockMvc.perform(get("/order/hql/API-001"))

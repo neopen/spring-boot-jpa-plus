@@ -20,8 +20,8 @@ import io.github.neopen.extension.aspect.OptimisticLockRetryAspect;
 import io.github.neopen.extension.aspect.RateLimitAspect;
 import io.github.neopen.extension.aspect.SlowLogAspect;
 import io.github.neopen.extension.desensitize.DesensitizeModule;
-import io.github.neopen.extension.response.JsonPageConverter;
-import io.github.neopen.extension.response.JsonPageResponseFactory;
+import io.github.neopen.extension.response.ApiPageConverter;
+import io.github.neopen.extension.response.ApiPageResponseFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -46,8 +46,10 @@ class ExtensionAutoConfigurationTest {
     @Test
     void shouldRegisterDefaultComponents() {
         runner.run(context -> {
-            assertThat(context).hasSingleBean(JsonPageResponseFactory.class);
-            assertThat(context).hasSingleBean(JsonPageConverter.class);
+            assertThat(context).hasSingleBean(ApiPageResponseFactory.class);
+            assertThat(context).hasSingleBean(ApiPageConverter.class);
+            assertThat(context).hasBean("apiPageResponseFactory");
+            assertThat(context).hasBean("apiPageConverter");
             assertThat(context).hasSingleBean(RateLimitAspect.class);
             assertThat(context).hasSingleBean(IdempotentAspect.class);
             assertThat(context).hasSingleBean(

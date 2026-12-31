@@ -24,7 +24,7 @@ import io.github.neopen.demo.service.OrderProductService;
 import io.github.neopen.demo.service.support.AbstractOrderService;
 import io.github.neopen.core.persistence.spec.SpecWrapper;
 import io.github.neopen.extension.response.ApiResult;
-import io.github.neopen.extension.response.JsonPageConverter;
+import io.github.neopen.extension.response.ApiPageConverter;
 import jakarta.persistence.criteria.*;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Page;
@@ -51,14 +51,14 @@ public class OrderJpaServiceImpl extends AbstractOrderService {
      *
      * @param orderRepo           订单数据仓库
      * @param orderProductService 订单项业务服务
-     * @param jsonPageConverter   分页响应转换器
+     * @param apiPageConverter   分页响应转换器
      */
     public OrderJpaServiceImpl(
             OrderRepo orderRepo,
             OrderProductService orderProductService,
-            JsonPageConverter jsonPageConverter
+            ApiPageConverter apiPageConverter
     ) {
-        super(orderRepo, orderProductService, jsonPageConverter);
+        super(orderRepo, orderProductService, apiPageConverter);
     }
 
     /**
@@ -105,7 +105,7 @@ public class OrderJpaServiceImpl extends AbstractOrderService {
                 param.pageRequest(Order.class)
         );
 
-        return jsonPageConverter.convert(
+        return apiPageConverter.convert(
                 parseVoList(orderPage.getContent()),
                 orderPage.getTotalElements()
         );
@@ -116,7 +116,7 @@ public class OrderJpaServiceImpl extends AbstractOrderService {
      */
     @Override
     public ApiResult<List<OrderVo>> getList(OrderQueryParam param) throws Exception {
-        return jsonPageConverter.convert(
+        return ApiResult.okList(
                 parseVoList(orderRepo.findAll(getSpecExecutor(param)))
         );
     }

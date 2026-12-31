@@ -26,7 +26,7 @@ import io.github.neopen.demo.service.OrderProductService;
 import io.github.neopen.demo.service.support.AbstractOrderService;
 import io.github.neopen.demo.support.SqlSortSupport;
 import io.github.neopen.extension.response.ApiResult;
-import io.github.neopen.extension.response.JsonPageConverter;
+import io.github.neopen.extension.response.ApiPageConverter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -68,16 +68,16 @@ public class OrderSqlServiceImpl extends AbstractOrderService {
      *
      * @param orderRepo           订单数据仓库
      * @param orderProductService 订单项业务服务
-     * @param jsonPageConverter   分页响应转换器
+     * @param apiPageConverter   分页响应转换器
      * @param sqlExecutor         原生 SQL 执行器
      */
     public OrderSqlServiceImpl(
             OrderRepo orderRepo,
             OrderProductService orderProductService,
-            JsonPageConverter jsonPageConverter,
+            ApiPageConverter apiPageConverter,
             JpaPlusSqlExecutor sqlExecutor
     ) {
-        super(orderRepo, orderProductService, jsonPageConverter);
+        super(orderRepo, orderProductService, apiPageConverter);
         this.sqlExecutor = sqlExecutor;
     }
 
@@ -90,7 +90,7 @@ public class OrderSqlServiceImpl extends AbstractOrderService {
                 pageable(param)
         );
 
-        return jsonPageConverter.convert(
+        return apiPageConverter.convert(
                 parseVoList(orderPage.getContent()),
                 orderPage.getTotalElements()
         );
@@ -101,7 +101,7 @@ public class OrderSqlServiceImpl extends AbstractOrderService {
     public ApiResult<List<OrderVo>> getList(OrderQueryParam param) throws Exception {
         SqlWrapper wrapper = buildWrapper(param).orderByDesc("id");
 
-        return jsonPageConverter.convert(
+        return ApiResult.okList(
                 parseVoList(sqlExecutor.queryForList(wrapper, Order.class))
         );
     }
