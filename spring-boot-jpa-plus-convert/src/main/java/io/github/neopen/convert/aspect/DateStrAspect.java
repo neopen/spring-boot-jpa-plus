@@ -274,20 +274,12 @@ public class DateStrAspect {
      * @throws JpaPlusException 格式非法时抛出
      */
     private static DateTimeFormatter formatter(String pattern) {
-        DateTimeFormatter formatter = FORMATTERS.get(pattern);
-
-        if (formatter != null) {
-            return formatter;
-        }
-
-        try {
-            formatter = DateTimeFormatter.ofPattern(pattern);
-        } catch (IllegalArgumentException ex) {
-            throw new JpaPlusException("日期格式非法（" + pattern + "）", ex);
-        }
-
-        FORMATTERS.putIfAbsent(pattern, formatter);
-
-        return formatter;
+        return FORMATTERS.computeIfAbsent(pattern, key -> {
+            try {
+                return DateTimeFormatter.ofPattern(key);
+            } catch (IllegalArgumentException ex) {
+                throw new JpaPlusException("日期格式非法（" + key + "）", ex);
+            }
+        });
     }
 }
