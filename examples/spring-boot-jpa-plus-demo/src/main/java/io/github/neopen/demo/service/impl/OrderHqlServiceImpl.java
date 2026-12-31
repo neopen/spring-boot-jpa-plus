@@ -24,7 +24,7 @@ import io.github.neopen.demo.bean.vo.OrderVo;
 import io.github.neopen.demo.persistence.repo.OrderRepo;
 import io.github.neopen.demo.service.OrderProductService;
 import io.github.neopen.demo.service.support.AbstractOrderService;
-import io.github.neopen.extension.response.JsonResult;
+import io.github.neopen.extension.response.ApiResult;
 import io.github.neopen.extension.response.JsonPageConverter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -69,7 +69,7 @@ public class OrderHqlServiceImpl extends AbstractOrderService {
 
     /** {@inheritDoc} */
     @Override
-    public JsonResult<List<OrderVo>> getPage(OrderQueryParam param) throws Exception {
+    public ApiResult<List<OrderVo>> getPage(OrderQueryParam param) throws Exception {
         Page<Order> orderPage = hqlExecutor.queryForPage(
                 buildWrapper(param),
                 pageable(param)
@@ -83,7 +83,7 @@ public class OrderHqlServiceImpl extends AbstractOrderService {
 
     /** {@inheritDoc} */
     @Override
-    public JsonResult<List<OrderVo>> getList(OrderQueryParam param) throws Exception {
+    public ApiResult<List<OrderVo>> getList(OrderQueryParam param) throws Exception {
         HqlWrapper<Order> wrapper = buildWrapper(param).orderByDesc("id");
 
         return jsonPageConverter.convert(

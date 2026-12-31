@@ -21,7 +21,7 @@ import io.github.neopen.demo.bean.param.ConvertOrderParam;
 import io.github.neopen.demo.bean.vo.ConvertOrderPreviewVo;
 import io.github.neopen.demo.service.ConvertDemoService;
 import io.github.neopen.extension.annotation.SysControllerLog;
-import io.github.neopen.extension.response.JsonResult;
+import io.github.neopen.extension.response.ApiResult;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -77,10 +77,10 @@ public class ConvertDemoController {
     @DateStrValid
     @ApiOperation("参数映射预览")
     @SysControllerLog("参数映射预览")
-    public JsonResult<ConvertOrderPreviewVo> preview(
+    public ApiResult<ConvertOrderPreviewVo> preview(
             @RequestBody ConvertOrderParam param
     ) {
-        return JsonResult.getSucc(convertDemoService.preview(param));
+        return ApiResult.ok(convertDemoService.preview(param));
     }
 
     /**
@@ -94,13 +94,13 @@ public class ConvertDemoController {
     @PostMapping("/order/strict")
     @ApiOperation("严格模式映射")
     @SysControllerLog("严格模式映射")
-    public JsonResult<ConvertOrderPreviewVo> strict(
+    public ApiResult<ConvertOrderPreviewVo> strict(
             @RequestBody ConvertOrderParam param
     ) {
         try {
-            return JsonResult.getSucc(convertDemoService.strict(param));
+            return ApiResult.ok(convertDemoService.strict(param));
         } catch (JpaPlusException ex) {
-            return JsonResult.getError(ex.getMessage());
+            return ApiResult.fail(ex.getMessage());
         }
     }
 
@@ -112,8 +112,8 @@ public class ConvertDemoController {
     @PostMapping("/order/null-policy")
     @ApiOperation("空值策略对比")
     @SysControllerLog("空值策略对比")
-    public JsonResult<Map<String, Object>> nullPolicy() {
-        return JsonResult.getSucc(convertDemoService.nullPolicyDemo());
+    public ApiResult<Map<String, Object>> nullPolicy() {
+        return ApiResult.ok(convertDemoService.nullPolicyDemo());
     }
 
     /**
@@ -129,9 +129,9 @@ public class ConvertDemoController {
     @DateStrValid
     @ApiOperation("日期字符串校验")
     @SysControllerLog("日期字符串校验")
-    public JsonResult<String> validate(
+    public ApiResult<String> validate(
             @RequestBody ConvertOrderParam param
     ) {
-        return JsonResult.getSucc("日期校验通过");
+        return ApiResult.ok("日期校验通过");
     }
 }

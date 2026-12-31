@@ -20,10 +20,12 @@ import lombok.Data;
 import java.util.*;
 
 /**
- * 通用 JSON 响应对象。
+ * 通用 API 响应对象。
  *
- * <p>1.0.0 起由 {@code Json} 更名为 {@code JsonResult}，避免与 JSON 相关类型通配导入时冲突；
- * 原静态方法 {@code getJson(boolean)} 同步更名为 {@link #getResult(boolean)}。</p>
+ * <p>1.0.0 起由 {@code Json} 更名为 {@code ApiResult}，避免与 JSON 相关类型通配导入时冲突，
+ * 并将静态工厂方法统一为 {@code ok} / {@code fail} 风格：原 {@code getJson(boolean)} 对应
+ * {@link #of(boolean)}，原 {@code getSucc} / {@code getSuccs} / {@code getError} 分别对应
+ * {@code ok} / {@code okList} / {@code fail} 重载。</p>
  *
  * @param <V> 响应数据类型
  *
@@ -34,7 +36,7 @@ import java.util.*;
  */
 @Data
 @SuppressWarnings("all")
-public class JsonResult<V> {
+public class ApiResult<V> {
 
     /** 总记录数，主要用于分页响应。 */
     private Long count;
@@ -54,7 +56,7 @@ public class JsonResult<V> {
     /**
      * 创建空响应。
      */
-    public JsonResult() {
+    public ApiResult() {
     }
 
     /**
@@ -63,8 +65,8 @@ public class JsonResult<V> {
      * @param <T> 响应数据类型
      * @return 成功响应
      */
-    public static <T> JsonResult<T> getSucc() {
-        return getSucc(null);
+    public static <T> ApiResult<T> ok() {
+        return ok(null);
     }
 
     /**
@@ -74,8 +76,8 @@ public class JsonResult<V> {
      * @param data 响应数据
      * @return 成功响应
      */
-    public static <T> JsonResult<T> getSucc(T data) {
-        return getSucc(data, "成功");
+    public static <T> ApiResult<T> ok(T data) {
+        return ok(data, "成功");
     }
 
     /**
@@ -85,20 +87,20 @@ public class JsonResult<V> {
      * @param data 响应数据；为 {@code null} 时使用空列表
      * @return 成功响应
      */
-    public static <T> JsonResult<T> getSuccs(T data) {
-        return getSucc(data == null ? (T) new ArrayList<>(0) : data, "成功");
+    public static <T> ApiResult<T> okList(T data) {
+        return ok(data == null ? (T) new ArrayList<>(0) : data, "成功");
     }
 
     /**
      * 创建包含自定义消息的成功响应。
      *
-     * @param <T>  响应数据类型
-     * @param data 响应数据
-     * @param msg  成功消息
+     * @param <T>     响应数据类型
+     * @param data    响应数据
+     * @param message 成功消息
      * @return 成功响应
      */
-    public static <T> JsonResult<T> getSucc(T data, String msg) {
-        return getSucc(msg, 0, data, null);
+    public static <T> ApiResult<T> ok(T data, String message) {
+        return ok(message, 0, data, null);
     }
 
     /**
@@ -106,27 +108,37 @@ public class JsonResult<V> {
      *
      * @param <T>   响应数据类型
      * @param data  响应数据；为 {@code null} 时使用空列表
-     * @param count 总记录数；为 {@code null} 时使用 0
+     * @param count 总记录数
      * @return 成功响应
      */
-    public static <T> JsonResult<T> getSucc(T data, Long count) {
-        return getSucc("成功", 0, (data == null ? (T) new ArrayList<>(0) : data), count == null ? 0l : count);
+    public static <T> ApiResult<T> ok(T data, long count) {
+        return ok(
+                "成功",
+                0,
+                data == null ? (T) new ArrayList<>(0) : data,
+                count
+        );
     }
 
     /**
      * 创建完整字段的成功响应。
      *
-     * @param <T>   响应数据类型
-     * @param msg   成功消息
-     * @param code  业务响应编码
-     * @param data  响应数据
-     * @param count 总记录数
+     * @param <T>     响应数据类型
+     * @param message 成功消息
+     * @param code    业务响应编码
+     * @param data    响应数据
+     * @param count   总记录数
      * @return 成功响应
      */
-    public static <T> JsonResult<T> getSucc(String msg, Integer code, T data, Long count) {
-        JsonResult<T> resultData = new JsonResult<T>();
+    public static <T> ApiResult<T> ok(
+            String message,
+            Integer code,
+            T data,
+            Long count) {
+
+        ApiResult<T> resultData = new ApiResult<T>();
         resultData.setCode(code);
-        resultData.setMessage(msg);
+        resultData.setMessage(message);
         resultData.setData(data);
         resultData.setCount(count);
         resultData.setSuccess(true);
@@ -139,33 +151,33 @@ public class JsonResult<V> {
      * @param <T> 响应数据类型
      * @return 失败响应
      */
-    public static <T> JsonResult<T> getError() {
-        return getError("失败");
+    public static <T> ApiResult<T> fail() {
+        return fail("失败");
     }
 
     /**
      * 创建包含自定义消息的失败响应。
      *
-     * @param <T> 响应数据类型
-     * @param msg 失败消息
+     * @param <T>     响应数据类型
+     * @param message 失败消息
      * @return 失败响应
      */
-    public static <T> JsonResult<T> getError(String msg) {
-        return getError(msg, -1);
+    public static <T> ApiResult<T> fail(String message) {
+        return fail(message, -1);
     }
 
     /**
      * 创建包含消息和编码的失败响应。
      *
-     * @param <T>  响应数据类型
-     * @param msg  失败消息
-     * @param code 业务响应编码
+     * @param <T>     响应数据类型
+     * @param message 失败消息
+     * @param code    业务响应编码
      * @return 失败响应
      */
-    public static <T> JsonResult<T> getError(String msg, Integer code) {
-        JsonResult<T> resultData = new JsonResult<T>();
+    public static <T> ApiResult<T> fail(String message, Integer code) {
+        ApiResult<T> resultData = new ApiResult<T>();
         resultData.setCode(code);
-        resultData.setMessage(msg);
+        resultData.setMessage(message);
         resultData.setSuccess(false);
         return resultData;
     }
@@ -177,23 +189,12 @@ public class JsonResult<V> {
      * @param result 操作是否成功
      * @return 与操作结果对应的响应
      */
-    public static <T> JsonResult<T> getResult(boolean result) {
-        JsonResult<T> resultData = new JsonResult<T>();
+    public static <T> ApiResult<T> of(boolean result) {
+        ApiResult<T> resultData = new ApiResult<T>();
         resultData.setCode(result ? 0 : -1);
         resultData.setMessage(result ? "成功" : "操作失败");
         resultData.setSuccess(result);
         return resultData;
-    }
-
-    /**
-     * 为响应数据提供默认值。
-     *
-     * @param <V> 数据类型
-     * @param v   原始数据
-     * @return 原始数据或对应的默认值
-     */
-    private static <V> V setDefaultV(V v) {
-        return v == null ? sayClass(v) : v;
     }
 
     /**

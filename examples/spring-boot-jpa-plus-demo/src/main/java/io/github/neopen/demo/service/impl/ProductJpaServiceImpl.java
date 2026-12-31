@@ -24,7 +24,7 @@ import io.github.neopen.demo.bean.vo.ProductStockSummaryVo;
 import io.github.neopen.demo.bean.vo.ProductVo;
 import io.github.neopen.demo.persistence.repo.ProductRepo;
 import io.github.neopen.demo.service.support.AbstractProductService;
-import io.github.neopen.extension.response.JsonResult;
+import io.github.neopen.extension.response.ApiResult;
 import io.github.neopen.extension.response.JsonPageConverter;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Page;
@@ -79,7 +79,7 @@ public class ProductJpaServiceImpl extends AbstractProductService {
 
     /** {@inheritDoc} */
     @Override
-    public JsonResult<List<ProductVo>> getPage(ProductQueryParam param) throws Exception {
+    public ApiResult<List<ProductVo>> getPage(ProductQueryParam param) throws Exception {
         PageRequest pageable = param == null
                 ? PageRequest.of(0, PageParam.DEFAULT_ROW)
                 : param.pageRequest(Sorts.parse(
@@ -101,7 +101,7 @@ public class ProductJpaServiceImpl extends AbstractProductService {
 
     /** {@inheritDoc} */
     @Override
-    public JsonResult<List<ProductVo>> getList(ProductQueryParam param) throws Exception {
+    public ApiResult<List<ProductVo>> getList(ProductQueryParam param) throws Exception {
         return jsonPageConverter.convert(
                 batchParseVo(productRepo.findAll(
                         buildSpecification(param),

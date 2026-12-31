@@ -16,7 +16,7 @@
 package io.github.neopen.demo.controller;
 
 import io.github.neopen.extension.annotation.SysControllerLog;
-import io.github.neopen.extension.response.JsonResult;
+import io.github.neopen.extension.response.ApiResult;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import org.springframework.lang.Nullable;
@@ -49,8 +49,8 @@ public interface BaseController<Q, V> {
     @GetMapping("/page")
     @ApiOperation("分页列表")
     @SysControllerLog("分页列表")
-    default JsonResult<List<V>> getPage(Q param) throws Exception {
-        return JsonResult.getError();
+    default ApiResult<List<V>> getPage(Q param) throws Exception {
+        return ApiResult.fail();
     }
 
     /**
@@ -65,8 +65,8 @@ public interface BaseController<Q, V> {
     @GetMapping("/list")
     @ApiOperation("所有列表")
     @SysControllerLog("所有列表")
-    default JsonResult<List<V>> getList(@Nullable Q param) throws Exception {
-        return JsonResult.getError();
+    default ApiResult<List<V>> getList(@Nullable Q param) throws Exception {
+        return ApiResult.fail();
     }
 
     /**
@@ -82,8 +82,8 @@ public interface BaseController<Q, V> {
     @GetMapping("/{id}")
     @ApiOperation("详情")
     @SysControllerLog("详情")
-    default <S extends V> JsonResult<S> getDetail(@ApiParam("id") @PathVariable("id") Object id) throws Exception {
-        return JsonResult.getError();
+    default <S extends V> ApiResult<S> getDetail(@ApiParam("id") @PathVariable("id") Object id) throws Exception {
+        return ApiResult.fail();
     }
 
 

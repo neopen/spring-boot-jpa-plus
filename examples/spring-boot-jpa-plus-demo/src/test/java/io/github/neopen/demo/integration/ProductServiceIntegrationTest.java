@@ -20,7 +20,7 @@ import io.github.neopen.demo.bean.vo.ProductStockSummaryVo;
 import io.github.neopen.demo.bean.vo.ProductVo;
 import io.github.neopen.demo.service.ProductService;
 import io.github.neopen.demo.support.TestDataFactory;
-import io.github.neopen.extension.response.JsonResult;
+import io.github.neopen.extension.response.ApiResult;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -140,7 +140,7 @@ class ProductServiceIntegrationTest {
      * @throws Exception 查询失败时抛出
      */
     private void assertPage(ProductService service, ProductQueryParam param) throws Exception {
-        JsonResult<List<ProductVo>> result = service.getPage(param);
+        ApiResult<List<ProductVo>> result = service.getPage(param);
 
         assertThat(result.getCount()).isEqualTo(2);
         assertThat(result.getData())

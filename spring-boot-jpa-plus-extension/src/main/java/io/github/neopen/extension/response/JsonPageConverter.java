@@ -63,7 +63,7 @@ public class JsonPageConverter {
      * @return JSON 分页响应
      * @throws IllegalArgumentException 总记录数小于 0
      */
-    public <V> JsonResult<List<V>> convert(
+    public <V> ApiResult<List<V>> convert(
             List<V> data,
             long total) {
 
@@ -86,7 +86,7 @@ public class JsonPageConverter {
      * @param data 当前页数据；为 {@code null} 时按空列表处理
      * @return 总记录数为 0 的 JSON 分页响应
      */
-    public <V> JsonResult<List<V>> convert(
+    public <V> ApiResult<List<V>> convert(
             List<V> data) {
 
         return responseFactory.create(
@@ -102,7 +102,7 @@ public class JsonPageConverter {
      * @param page 分页对象；为 {@code null} 时返回空分页响应
      * @return JSON 分页响应
      */
-    public <V> JsonResult<List<V>> convert(Page<V> page) {
+    public <V> ApiResult<List<V>> convert(Page<V> page) {
 
         if (page == null) {
             return empty();
@@ -120,7 +120,7 @@ public class JsonPageConverter {
      * @param <V> 视图对象类型
      * @return 空分页响应
      */
-    public <V> JsonResult<List<V>> empty() {
+    public <V> ApiResult<List<V>> empty() {
 
         return convert(
                 Collections.emptyList(),

@@ -19,7 +19,7 @@ import io.github.neopen.demo.bean.entity.ArchiveFile;
 import io.github.neopen.demo.bean.entity.ArchiveFolder;
 import io.github.neopen.demo.service.LogicDeleteCascadeService;
 import io.github.neopen.extension.annotation.SysControllerLog;
-import io.github.neopen.extension.response.JsonResult;
+import io.github.neopen.extension.response.ApiResult;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -67,8 +67,8 @@ public class LogicDeleteCascadeController {
     @ApiOperation("新增归档目录")
     @SysControllerLog("新增归档目录")
     @PostMapping("/folders")
-    public JsonResult<ArchiveFolder> createFolder(@RequestParam String name) {
-        return JsonResult.getSucc(logicDeleteCascadeService.createFolder(name));
+    public ApiResult<ArchiveFolder> createFolder(@RequestParam String name) {
+        return ApiResult.ok(logicDeleteCascadeService.createFolder(name));
     }
 
     /**
@@ -80,11 +80,11 @@ public class LogicDeleteCascadeController {
      */
     @ApiOperation("新增归档文件")
     @PostMapping("/folders/{folderId}/files")
-    public JsonResult<ArchiveFile> createFile(
+    public ApiResult<ArchiveFile> createFile(
             @PathVariable Long folderId,
             @RequestParam String name
     ) {
-        return JsonResult.getSucc(
+        return ApiResult.ok(
                 logicDeleteCascadeService.createFile(folderId, name)
         );
     }
@@ -98,8 +98,8 @@ public class LogicDeleteCascadeController {
     @ApiOperation("逻辑删除目录并级联删除文件")
     @SysControllerLog("逻辑删除目录")
     @DeleteMapping("/folders/{id}")
-    public JsonResult<Integer> removeFolder(@PathVariable Long id) {
-        return JsonResult.getSucc(logicDeleteCascadeService.removeFolder(id));
+    public ApiResult<Integer> removeFolder(@PathVariable Long id) {
+        return ApiResult.ok(logicDeleteCascadeService.removeFolder(id));
     }
 
     /**
@@ -109,8 +109,8 @@ public class LogicDeleteCascadeController {
      */
     @ApiOperation("查询未删除的目录")
     @GetMapping("/folders")
-    public JsonResult<List<ArchiveFolder>> listFolders() {
-        return JsonResult.getSuccs(logicDeleteCascadeService.listFolders());
+    public ApiResult<List<ArchiveFolder>> listFolders() {
+        return ApiResult.okList(logicDeleteCascadeService.listFolders());
     }
 
     /**
@@ -120,7 +120,7 @@ public class LogicDeleteCascadeController {
      */
     @ApiOperation("查询未删除的文件")
     @GetMapping("/files")
-    public JsonResult<List<ArchiveFile>> listFiles() {
-        return JsonResult.getSuccs(logicDeleteCascadeService.listFiles());
+    public ApiResult<List<ArchiveFile>> listFiles() {
+        return ApiResult.okList(logicDeleteCascadeService.listFiles());
     }
 }

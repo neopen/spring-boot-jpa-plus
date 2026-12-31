@@ -19,7 +19,7 @@ import io.github.neopen.demo.bean.entity.DocumentRecord;
 import io.github.neopen.demo.service.DocumentFeatureService;
 import io.github.neopen.demo.support.DemoContext;
 import io.github.neopen.extension.annotation.SysControllerLog;
-import io.github.neopen.extension.response.JsonResult;
+import io.github.neopen.extension.response.ApiResult;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -73,7 +73,7 @@ public class DocumentFeatureController {
     @ApiOperation("按租户与部门查询文档")
     @SysControllerLog("按租户与部门查询文档")
     @GetMapping
-    public JsonResult<List<DocumentRecord>> list(
+    public ApiResult<List<DocumentRecord>> list(
             @RequestHeader(
                     value = "X-Demo-Tenant",
                     required = false
@@ -86,7 +86,7 @@ public class DocumentFeatureController {
         return withContext(
                 tenant,
                 deptId,
-                () -> JsonResult.getSuccs(documentFeatureService.list())
+                () -> ApiResult.okList(documentFeatureService.list())
         );
     }
 
@@ -101,7 +101,7 @@ public class DocumentFeatureController {
      */
     @ApiOperation("新增文档")
     @PostMapping
-    public JsonResult<DocumentRecord> create(
+    public ApiResult<DocumentRecord> create(
             @RequestHeader(
                     value = "X-Demo-Tenant",
                     required = false
@@ -113,7 +113,7 @@ public class DocumentFeatureController {
         return withContext(
                 tenant,
                 deptId,
-                () -> JsonResult.getSucc(
+                () -> ApiResult.ok(
                         documentFeatureService.create(docNo, title, deptId)
                 )
         );
@@ -129,7 +129,7 @@ public class DocumentFeatureController {
      */
     @ApiOperation("修改文档标题并记录变更历史")
     @PostMapping("/{id}/rename")
-    public JsonResult<DocumentRecord> rename(
+    public ApiResult<DocumentRecord> rename(
             @RequestHeader(
                     value = "X-Demo-Tenant",
                     required = false
@@ -140,7 +140,7 @@ public class DocumentFeatureController {
         return withContext(
                 tenant,
                 null,
-                () -> JsonResult.getSucc(
+                () -> ApiResult.ok(
                         documentFeatureService.rename(id, title)
                 )
         );
@@ -154,8 +154,8 @@ public class DocumentFeatureController {
      */
     @ApiOperation("逻辑删除文档")
     @DeleteMapping("/{id}")
-    public JsonResult<Integer> remove(@PathVariable Long id) {
-        return JsonResult.getSucc(documentFeatureService.remove(id));
+    public ApiResult<Integer> remove(@PathVariable Long id) {
+        return ApiResult.ok(documentFeatureService.remove(id));
     }
 
     /**
@@ -166,8 +166,8 @@ public class DocumentFeatureController {
      */
     @ApiOperation("恢复逻辑删除的文档")
     @PostMapping("/{id}/restore")
-    public JsonResult<Integer> restore(@PathVariable Long id) {
-        return JsonResult.getSucc(documentFeatureService.restore(id));
+    public ApiResult<Integer> restore(@PathVariable Long id) {
+        return ApiResult.ok(documentFeatureService.restore(id));
     }
 
     /**
@@ -179,7 +179,7 @@ public class DocumentFeatureController {
      */
     @ApiOperation("按文档编号批量 upsert")
     @PostMapping("/upsert")
-    public JsonResult<Object> upsert(
+    public ApiResult<Object> upsert(
             @RequestHeader(
                     value = "X-Demo-Tenant",
                     required = false
@@ -189,7 +189,7 @@ public class DocumentFeatureController {
         return withContext(
                 tenant,
                 null,
-                () -> JsonResult.getSucc(
+                () -> ApiResult.ok(
                         documentFeatureService.upsert(documents)
                 )
         );
@@ -202,8 +202,8 @@ public class DocumentFeatureController {
      */
     @ApiOperation("查看变更历史")
     @GetMapping("/audit")
-    public JsonResult<Object> audit() {
-        return JsonResult.getSuccs(documentFeatureService.auditEntries());
+    public ApiResult<Object> audit() {
+        return ApiResult.okList(documentFeatureService.auditEntries());
     }
 
     /**

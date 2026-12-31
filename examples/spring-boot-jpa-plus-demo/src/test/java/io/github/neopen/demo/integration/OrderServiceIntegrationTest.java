@@ -22,7 +22,7 @@ import io.github.neopen.demo.bean.vo.OrderProductVo;
 import io.github.neopen.demo.bean.vo.OrderVo;
 import io.github.neopen.demo.service.OrderService;
 import io.github.neopen.demo.support.TestDataFactory;
-import io.github.neopen.extension.response.JsonResult;
+import io.github.neopen.extension.response.ApiResult;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -136,7 +136,7 @@ class OrderServiceIntegrationTest {
         param.setMaxTotalAmount(new BigDecimal("600.00"));
         param.setSenderPhone("13900000001");
 
-        JsonResult<List<OrderVo>> result = orderJpaService.getPage(param);
+        ApiResult<List<OrderVo>> result = orderJpaService.getPage(param);
 
         assertThat(result.getCount()).isEqualTo(1);
         assertThat(result.getData())
@@ -153,7 +153,7 @@ class OrderServiceIntegrationTest {
      * @throws Exception 查询失败时抛出
      */
     private void assertPage(OrderService service, OrderQueryParam param) throws Exception {
-        JsonResult<List<OrderVo>> result = service.getPage(param);
+        ApiResult<List<OrderVo>> result = service.getPage(param);
 
         assertThat(result.getCount()).isEqualTo(2);
         assertThat(result.getData())

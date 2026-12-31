@@ -21,7 +21,7 @@ import java.util.List;
 /**
  * 默认 JSON 分页响应工厂。
  *
- * <p>使用项目统一的 {@link JsonResult} 作为响应结构。</p>
+ * <p>使用项目统一的 {@link ApiResult} 作为响应结构。</p>
  *
  * @author neopen
  * @since 0.1.0
@@ -43,7 +43,7 @@ public class DefaultJsonPageResponseFactory
      * @throws IllegalArgumentException 总记录数小于 0
      */
     @Override
-    public <V> JsonResult<List<V>> create(
+    public <V> ApiResult<List<V>> create(
             List<V> data,
             long total) {
 
@@ -53,6 +53,6 @@ public class DefaultJsonPageResponseFactory
             );
         }
 
-        return JsonResult.getSucc(data, total);
+        return ApiResult.ok(data, total);
     }
 }
