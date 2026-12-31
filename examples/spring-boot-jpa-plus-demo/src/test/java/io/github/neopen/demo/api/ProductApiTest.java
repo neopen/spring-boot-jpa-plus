@@ -174,6 +174,19 @@ class ProductApiTest {
                 .andExpect(jsonPath("$.data[0].stockStatus").value("INSTOCK"));
     }
 
+    @Test
+    void invalidPagingParamsShouldReturnBadRequest() throws Exception {
+        mockMvc.perform(get("/product/sql/page").param("sort", "notExists"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").isNotEmpty());
+
+        mockMvc.perform(get("/product/page").param("limit", "501"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
     /**
      * 通过 JPA 接口创建商品。
      *

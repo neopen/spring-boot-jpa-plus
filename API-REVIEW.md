@@ -144,6 +144,20 @@
 4. 冻结基线：以本文档列出的 `core`、`autoconfigure`（`JpaPlusProperties`、`JpaPlusRoutingDataSource`）与 `convert` 稳定 / 扩展点类型为准，名称以 1.0.0-SNAPSHOT 为准（含 `ApiResult` 更名）；`extension` 模块与 `autoconfigure` 内部类型不纳入兼容承诺。
 5. 校验方式：1.0.0 发布前执行一次全量公开 API 与 0.9.0 的差异核对，确认除 [MIGRATION.md](MIGRATION.md) 已登记的 `Json` → `ApiResult` 与 `JsonPage*` → `ApiPage*` 外无其他签名变化；后续在 CI 中引入二进制兼容检查（如 japicmp 对比 1.0.0 基线制品），作为 1.x 的常规门禁。
 
+### 0.9.0 → 1.0.0-SNAPSHOT 公开 API 差异核对（2026-12-31）
+
+核对方式：从 Maven Central 取 0.9.0 制品（`starter` 不聚合 `extension`，`extension` 单独从 Central 获取），与本仓库构建产出的 1.0.0-SNAPSHOT 制品逐一使用 `javap -protected -s` 输出 public / protected 类、方法、字段与泛型签名，按类规范化后逐行对比。
+
+| 模块 | 结果 |
+| --- | --- |
+| `core` | 无差异 |
+| `convert` | 无差异 |
+| `autoconfigure` | 无差异 |
+| `starter` | 无类文件（`pom` 打包），不涉及 API |
+| `extension` | 差异 96 行，全部属于已登记变更：`Json` → `ApiResult`（`getSucc` / `getSuccs` / `getError` / `getJson` → `ok` / `okList` / `fail` / `of`，移除 `sayClass`）、`JsonPageConverter` / `JsonPageResponseFactory` / `DefaultJsonPageResponseFactory` → `ApiPage*`（移除单参 `convert(List)`）、自动配置 Bean 方法更名为 `apiPageConverter` / `apiPageResponseFactory` |
+
+结论：冻结基线模块 `core`、`autoconfigure`、`convert` 与 0.9.0 的公开 API 完全一致；除 `extension` 可选模块的已登记变更外无其他签名差异，F4 核对完成。
+
 ## 弃用与移除政策
 
 适用于 1.0 起的稳定与扩展点类型；内部类型不在此列。

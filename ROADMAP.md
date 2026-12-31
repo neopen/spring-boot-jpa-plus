@@ -10,7 +10,7 @@
 | Maven 已发布版本 | `0.9.0`（0.5 / 0.6 / 0.7 / 0.8 / 0.8.1 / 0.9.0 均已对外发布，`v0.9.0` 标签与 GitHub Release 已生成） |
 | 模块 | core / autoconfigure / convert / starter / extension / benchmarks / examples |
 | 技术基线 | JDK 17、Spring Boot 3.5.16、Hibernate 6.6.x |
-| 测试 | 主工程 446 个单元与集成测试（MySQL / PostgreSQL 用例需 Docker，无 Docker 时跳过 10 个），示例工程 50 个测试，全量构建通过 |
+| 测试 | 主工程 456 个单元与集成测试（含 MySQL 8.4 / PostgreSQL 16 Testcontainers 方言用例 10 个，Docker 环境实测通过），示例工程 59 个测试，全量构建通过 |
 | 覆盖率门槛 | core 行覆盖率 ≥ 73%（0.9.0 基线 74.04%），autoconfigure ≥ 80%（0.9.0 基线 81.57%） |
 | 文档 | 官网为独立仓库 `neotems/jpa-website`（中英文 VitePress 站点，构建通过）；本仓库保留 README、CHANGELOG、MIGRATION、ROADMAP、API-REVIEW、FEATURE_SCOPE、RELEASE_CHECKLIST |
 | 发布链路 | `.github/workflows/publish-maven.yml`（打 `v*` 标签触发 Central + GitHub Packages + Release） |
@@ -196,9 +196,9 @@ P3 进展（2026-11-22）：
 | 编号 | 任务 | 验收标准 | 状态 |
 | --- | --- | --- | --- |
 | F1 | `main` 切到 `1.0.0-SNAPSHOT` | 8 个 POM 版本一致，`mvn verify` 通过 | 已完成 |
-| F2 | 最终命名清理：`extension.response.Json` → `ApiResult`，工厂方法统一为 `ok` / `okList` / `fail` / `of` | 全仓库示例与文档同步，CHANGELOG 与 MIGRATION 记录迁移方式 | 已完成 |
+| F2 | 最终命名清理：`extension.response.Json` → `ApiResult`、`JsonPage*` → `ApiPage*`，工厂方法统一为 `ok` / `okList` / `fail` / `of`，列表响应 `count` 统一为 `null` | 全仓库示例与文档同步，CHANGELOG 与 MIGRATION 记录迁移方式 | 已完成 |
 | F3 | 冻结基线定稿：`extension` 定为可选模块移出冻结范围，关闭 API-4 / API-5 / API-8 | `API-REVIEW.md` 冻结规则与清单归档 | 已完成 |
-| F4 | 公开 API 差异核对：对比 0.9.0 与 1.0.0 的 public 签名 | 除已登记变更外无其他签名差异，结果写入发布说明 | 待办（1.0.0 发布前） |
+| F4 | 公开 API 差异核对：对比 0.9.0 与 1.0.0 的 public 签名 | 除已登记变更外无其他签名差异，结果写入发布说明 | 已完成（2026-12-31：`core` / `convert` / `autoconfigure` 无差异，`starter` 无类，`extension` 差异仅限已登记更名与单参 `convert(List)` 移除，记录见 `API-REVIEW.md`） |
 | F5 | 二进制兼容门禁：引入 japicmp 对比 1.0.0 基线制品 | CI 对签名增减直接失败 | 待办（1.0.0 发布后接入 1.x） |
 
 ### 二、质量与兼容（P1）
@@ -206,7 +206,7 @@ P3 进展（2026-11-22）：
 | 编号 | 任务 | 验收标准 | 状态 |
 | --- | --- | --- | --- |
 | Q1 | 提升覆盖率门槛 | core ≥ 73%（基线 74.04%）、autoconfigure ≥ 80%（基线 81.57%） | 已完成 |
-| Q2 | 全量构建与静态检查 | `mvn verify` 全绿（单元测试、SpotBugs、Javadoc 严格模式、覆盖率门槛），示例工程 50 个测试通过 | 每次提交执行 |
+| Q2 | 全量构建与静态检查 | `mvn verify` 全绿（单元测试、SpotBugs、Javadoc 严格模式、覆盖率门槛），示例工程 59 个测试通过 | 每次提交执行 |
 | Q3 | CI 质量门禁回归 | 兼容矩阵、OSV 漏洞扫描、基准回归门槛、CodeQL 全部通过 | 发布前确认 |
 | Q4 | `extension` 模块政策落地 | 文档标明可选模块与非核心定位，仅修缺陷与安全，不新增能力 | 已完成（仓库 API-REVIEW 与官网已同步） |
 
@@ -232,7 +232,7 @@ P3 进展（2026-11-22）：
 | 2. 公开 API 冻结清单完成评审并归档 | 已完成（`API-REVIEW.md` 冻结基线，`extension` 移出） |
 | 3. 弃用项使用 `@Deprecated` 标注，并给出移除版本与替代方案 | 已满足（当前无弃用项，政策已写入 `API-REVIEW.md`） |
 | 4. 兼容矩阵（JDK / Spring Boot / Hibernate / 数据库）自动化执行 | 已具备（`compatibility.yml` + Testcontainers 方言用例） |
-| 5. 中英文文档、示例工程、迁移指南与 FAQ 完整且可运行 | 基本具备，官网 1.0 同步进行中 |
+| 5. 中英文文档、示例工程、迁移指南与 FAQ 完整且可运行 | 已具备，官网 1.0 变更已同步并通过构建 |
 | 6. 发布、文档、兼容性验证全部由 CI 自动完成 | 已具备（发布、兼容、扫描、基准在 CI；文档由官网仓库 workflow 部署） |
 
 满足以上条件后发布 1.0.0 并启用语义化版本承诺；在此之前 `main` 保持 `1.0.0-SNAPSHOT`，不再发布 0.10.0。

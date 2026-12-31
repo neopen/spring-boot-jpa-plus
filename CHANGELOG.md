@@ -45,12 +45,14 @@
 - 示例工程 `PageParam` 保持 Web 绑定职责，分页转换改为委托 core `PageParams`，统一每页上限 500 与排序字段校验；清理 `myStart()` 遗留方法与 `DEFAULT_SORT_FEILD` 拼写并补充单元测试。
 - `ApiResult` 移除无业务调用的 `sayClass` 工具方法，并将泛型转换相关的 `@SuppressWarnings` 收窄到具体工厂方法。
 - 示例工程商品与订单参数复制改用 `ParamMapper`（`ProductParam.active` 通过 `@ParamField` 映射 `isActive`，`OrderParam.orderProducts` 使用 `@ParamIgnore`）；SQL 属性到列名的排序转换抽取为 `SqlSortSupport`；租户与部门请求头解析集中到 `DemoContextInterceptor`，`DemoContext` 简化为独立 `ThreadLocal`，并新增 `DocumentFeatureApiTest` 验证上下文隔离与清理。
+- 完成 0.9.0 → 1.0.0-SNAPSHOT 公开 API 差异核对：`core` / `convert` / `autoconfigure` 无差异，`extension` 差异仅限已登记更名与单参 `convert(List)` 移除，记录见 `API-REVIEW.md`。
 
 ### 修复
 
 - 恢复根 POM 的 SpotBugs 静态检查门禁（`effort=Max`、`threshold=High`，`verify` 阶段执行），修复分支合并后该配置丢失导致的构建警告与静态检查缺失，并统一在 `pluginManagement` 中管理插件版本。
 - `DateStrAspect` 日期格式缓存改用 `computeIfAbsent`，消除 SpotBugs 高危告警 `RV_RETURN_VALUE_OF_PUTIFABSENT_IGNORED`，避免并发下重复创建 `DateTimeFormatter`。
 - 示例工程 `/feature/cascade` 文件接口响应忽略 `ArchiveFile.folder`，修复与 `ArchiveFolder.files` 双向关联导致的 JSON 循环引用，并新增接口测试覆盖序列化与级联逻辑删除。
+- 示例工程新增 `GlobalExceptionHandler`，将参数非法、分页超限、排序字段非法与资源不存在等 `IllegalArgumentException` 统一转换为 400 与失败响应（`ApiResult.fail`），避免示例接口直接返回 500，并补充接口测试覆盖。
 
 ## 0.9.0 (2026-12-17)
 
