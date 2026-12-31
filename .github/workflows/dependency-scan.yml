@@ -6,10 +6,12 @@ on:
     paths:
       - '**/pom.xml'
       - '.github/workflows/dependency-scan.yml'
+      - 'osv-scanner.toml'
   pull_request:
     paths:
       - '**/pom.xml'
       - '.github/workflows/dependency-scan.yml'
+      - 'osv-scanner.toml'
   schedule:
     # 每周一 02:00 UTC 定时扫描，及时感知新披露的漏洞
     - cron: '0 2 * * 1'
