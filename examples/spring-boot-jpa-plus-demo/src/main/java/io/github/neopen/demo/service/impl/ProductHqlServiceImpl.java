@@ -135,7 +135,7 @@ public class ProductHqlServiceImpl extends AbstractProductService {
     public ApiResult<List<ProductVo>> getPage(ProductQueryParam param) throws Exception {
         PageRequest pageable = param == null
                 ? PageRequest.of(0, PageParam.DEFAULT_ROW)
-                : param.pageRequest();
+                : param.pageRequest(Product.class);
 
         Page<Product> productPage = hqlExecutor.queryForPage(
                 buildWrapper(param),

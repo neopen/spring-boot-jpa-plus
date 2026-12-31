@@ -22,14 +22,12 @@ import io.github.neopen.demo.bean.vo.OrderVo;
 import io.github.neopen.demo.persistence.repo.OrderRepo;
 import io.github.neopen.demo.service.OrderProductService;
 import io.github.neopen.demo.service.support.AbstractOrderService;
-import io.github.neopen.core.persistence.sort.Sorts;
 import io.github.neopen.core.persistence.spec.SpecWrapper;
 import io.github.neopen.extension.response.ApiResult;
 import io.github.neopen.extension.response.JsonPageConverter;
 import jakarta.persistence.criteria.*;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -102,14 +100,9 @@ public class OrderJpaServiceImpl extends AbstractOrderService {
      */
     @Override
     public ApiResult<List<OrderVo>> getPage(OrderQueryParam param) throws Exception {
-        Sort sort = Sorts.parse(
-                param.getSort() + "," + (param.getOrder() > 0 ? "asc" : "desc"),
-                Order.class
-        );
-
         Page<Order> orderPage = orderRepo.findAll(
                 getSpecExecutor(param),
-                param.pageRequest(sort)
+                param.pageRequest(Order.class)
         );
 
         return jsonPageConverter.convert(

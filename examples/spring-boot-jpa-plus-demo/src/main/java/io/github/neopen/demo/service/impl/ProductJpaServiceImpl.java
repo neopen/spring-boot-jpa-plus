@@ -15,7 +15,6 @@
  */
 package io.github.neopen.demo.service.impl;
 
-import io.github.neopen.core.persistence.sort.Sorts;
 import io.github.neopen.core.persistence.spec.SpecWrapper;
 import io.github.neopen.demo.bean.entity.Product;
 import io.github.neopen.demo.bean.param.PageParam;
@@ -82,11 +81,7 @@ public class ProductJpaServiceImpl extends AbstractProductService {
     public ApiResult<List<ProductVo>> getPage(ProductQueryParam param) throws Exception {
         PageRequest pageable = param == null
                 ? PageRequest.of(0, PageParam.DEFAULT_ROW)
-                : param.pageRequest(Sorts.parse(
-                        param.getSort() + ","
-                                + (param.getOrder() > 0 ? "asc" : "desc"),
-                        Product.class
-                ));
+                : param.pageRequest(Product.class);
 
         Page<Product> productPage = productRepo.findAll(
                 buildSpecification(param),

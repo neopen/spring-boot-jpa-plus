@@ -15,22 +15,20 @@
  */
 package io.github.neopen.demo.bean.param;
 
+import io.github.neopen.core.persistence.page.PageParams;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.domain.Sort.Direction;
-import org.springframework.util.StringUtils;
 
 
 /**
  * 通用分页参数。
  *
- * <p>页码从 1 开始，可转换为 Spring Data 分页请求，也支持计算
- * MyBatis 查询偏移量。</p>
+ * <p>仅负责 Web 请求参数绑定，页码从 1 开始；转换为分页请求时委托
+ * {@link PageParams} 完成每页上限与排序字段校验。</p>
  *
  * @author neopen
  * @see <a href="https://github.com/neopen/spring-boot-jpa-plus">GitHub 源码</a>
@@ -39,7 +37,7 @@ import org.springframework.util.StringUtils;
 @ApiModel("分页参数")
 public class PageParam extends BaseParam {
     /** 默认排序字段名。 */
-    public static final String DEFAULT_SORT_FEILD = "id";
+    public static final String DEFAULT_SORT_FIELD = "id";
     /** 默认每页记录数。 */
     public static final int DEFAULT_ROW = 10;
 
@@ -58,7 +56,7 @@ public class PageParam extends BaseParam {
     /** 排序字段名。 */
     @ApiModelProperty("排序字段(如：需要根据name排序时，为该属性传入值name,默认ID)")
     @Size(max = 20, message = "排序字段过大")
-    private String sort = DEFAULT_SORT_FEILD;
+    private String sort = DEFAULT_SORT_FIELD;
 
     /** 排序方向：0 表示降序，1 表示升序。 */
     @ApiModelProperty("排序顺序(倒序传值0, 顺序传值1, 默认倒序)")
@@ -73,15 +71,6 @@ public class PageParam extends BaseParam {
      */
     public int getStart() {
         return start;
-    }
-
-    /**
-     * 计算 MyBatis 分页查询的记录偏移量。
-     *
-     * @return 从 0 开始的记录偏移量
-     */
-    public int myStart() {
-        return start <= 0 ? 0 : (start - 1) * getLimit();
     }
 
     /**
@@ -117,7 +106,7 @@ public class PageParam extends BaseParam {
      * @return 排序字段；未设置时返回默认字段
      */
     public String getSort() {
-        return StringUtils.isEmpty(sort) ? DEFAULT_SORT_FEILD : sort;
+        return sort == null || sort.isBlank() ? DEFAULT_SORT_FIELD : sort;
     }
 
     /**
@@ -148,55 +137,44 @@ public class PageParam extends BaseParam {
     }
 
     /**
-     * 将排序方向参数转换为 Spring Data 枚举。
+     * 转换为核心分页参数，并校验排序字段。
      *
-     * @return 排序方向
+     * @param entityType 用于排序字段校验的实体类型
+     * @return 核心分页参数
+     * @throws IllegalArgumentException 分页参数非法、超过每页上限或排序字段非法时抛出
      */
-    @ApiModelProperty(hidden = true)
-    private Direction orderDirection() {
-        return getOrder() > 0 ? Direction.ASC : Direction.DESC;
+    public PageParams toPageParams(Class<?> entityType) {
+        return PageParams.builder()
+                .page(Math.max(1, getStart()))
+                .size(getLimit())
+                .sort(getSort() + "," + (getOrder() > 0 ? "asc" : "desc"))
+                .entityType(entityType)
+                .build();
     }
 
     /**
-     * 构建 Spring Data 排序规则。
+     * 创建分页请求。
      *
-     * @return 排序规则
-     */
-    @ApiModelProperty(hidden = true)
-    private Sort orderSort() {
-        return Sort.by(orderDirection(), getSort());
-    }
-
-    /**
-     * 创建使用默认排序规则的分页请求。
-     *
+     * @param entityType 用于排序字段校验的实体类型
      * @return 分页请求
-     * @throws Exception 创建分页请求失败时抛出
+     * @throws IllegalArgumentException 分页参数非法、超过每页上限或排序字段非法时抛出
      */
-    public PageRequest pageRequest() throws Exception {
-        return pageRequest(orderSort());
-    }
-
-    /**
-     * 创建使用指定排序规则的分页请求。
-     *
-     * @param sort 排序规则；为 {@code null} 时使用默认排序
-     * @return 分页请求
-     * @throws Exception 创建分页请求失败时抛出
-     */
-    public PageRequest pageRequest(Sort sort) throws Exception {
-
-        return PageRequest.of(getStart() > 0 ? (getStart() - 1) : 0, getLimit(), (sort == null) ? orderSort() : sort);
+    public PageRequest pageRequest(Class<?> entityType) {
+        return (PageRequest) toPageParams(entityType).toPageable();
     }
 
     /**
      * 创建不包含排序规则的分页请求。
      *
      * @return 未排序的分页请求
-     * @throws Exception 创建分页请求失败时抛出
+     * @throws IllegalArgumentException 分页参数非法或超过每页上限时抛出
      */
-    public PageRequest defaultPage() throws Exception {
+    public PageRequest defaultPage() {
+        PageParams params = PageParams.builder()
+                .page(Math.max(1, getStart()))
+                .size(getLimit())
+                .build();
 
-        return PageRequest.of(getStart() > 0 ? (getStart() - 1) : 0, getLimit());
+        return PageRequest.of(params.getPage() - 1, params.getSize());
     }
 }

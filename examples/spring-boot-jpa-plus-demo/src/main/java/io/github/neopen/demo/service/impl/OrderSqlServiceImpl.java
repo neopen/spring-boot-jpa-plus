@@ -160,7 +160,7 @@ public class OrderSqlServiceImpl extends AbstractOrderService {
     private PageRequest pageable(OrderQueryParam param) throws Exception {
         PageRequest pageable = param == null
                 ? PageRequest.of(0, PageParam.DEFAULT_ROW)
-                : param.pageRequest();
+                : param.pageRequest(Order.class);
 
         return withSqlSort(pageable);
     }

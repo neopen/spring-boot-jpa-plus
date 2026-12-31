@@ -250,7 +250,7 @@ public class ProductSqlServiceImpl extends AbstractProductService {
     private PageRequest pageable(ProductQueryParam param) throws Exception {
         PageRequest pageable = param == null
                 ? PageRequest.of(0, PageParam.DEFAULT_ROW)
-                : param.pageRequest();
+                : param.pageRequest(Product.class);
 
         return withSqlSort(pageable);
     }

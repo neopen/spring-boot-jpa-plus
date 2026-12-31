@@ -144,6 +144,6 @@ public class OrderHqlServiceImpl extends AbstractOrderService {
     private PageRequest pageable(OrderQueryParam param) throws Exception {
         return param == null
                 ? PageRequest.of(0, PageParam.DEFAULT_ROW)
-                : param.pageRequest();
+                : param.pageRequest(Order.class);
     }
 }
