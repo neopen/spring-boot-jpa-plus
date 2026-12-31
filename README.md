@@ -109,10 +109,11 @@ Add the starter dependency to your `pom.xml`:
 
 Replace `${version}` with the desired release version.
 
-> **Version notice**: this documentation describes version **0.9.0** and matches the Maven release.
-> 0.9.0 builds on 0.8.x with logic-delete cascade, `@since` annotations, a benchmark regression gate
-> and API clean-ups (`VoConverter`, `QueryCriterion`). It contains breaking renames — see
-> [MIGRATION.md](MIGRATION.md) before upgrading. See the [CHANGELOG](CHANGELOG.md#090-2026-12-17) and the
+> **Version notice**: this documentation describes version **1.0.0** and matches the Maven release.
+> 1.0.0 is themed "API freeze and compatibility commitment": `core`, `autoconfigure` and `convert`
+> stay compatible with 0.9.0, while the optional `extension` module renames its unified response types
+> to `ApiResult` / `ApiPage*` and removes the single-argument `convert(List)`. Read
+> [MIGRATION.md](MIGRATION.md) before upgrading `extension`. See the [CHANGELOG](CHANGELOG.md#100-2026-12-31) and the
 > [release page](https://jpa.helpenx.com/version) for details.
 
 ## Quick Start

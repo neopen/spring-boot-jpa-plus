@@ -4,7 +4,7 @@
 
 ## 0.9.0 → 1.0.0
 
-适用于 `main` 分支的 `1.0.0-SNAPSHOT` 与后续 `1.0.0` 正式版；`0.9.0` 仍为当前稳定版。完整变更见 [CHANGELOG.md](CHANGELOG.md)。
+适用于从 `0.9.0` 升级到 `1.0.0` 的项目；`1.0.0` 为当前稳定版本。完整变更见 [CHANGELOG.md](CHANGELOG.md)。
 
 ### `extension.response` 响应类型替换为 `ApiResult` / `ApiPage*`
 
@@ -56,7 +56,7 @@ public ApiResult<List<OrderVo>> list(OrderQueryParam param) {
 
 ### 升级步骤
 
-1. 正式版发布后将依赖版本改为 `1.0.0`；`1.0.0-SNAPSHOT` 期间使用快照仓库或本地安装。
+1. 将依赖版本改为 `1.0.0`。
 2. 全局替换 `io.github.neopen.extension.response.Json` 导入与类型引用为 `ApiResult`。
 3. 将 `Json.getSuccs(...)` 改为 `ApiResult.okList(...)`，`getSucc(...)` 改为 `ApiResult.ok(...)`，`getError(...)` 改为 `ApiResult.fail(...)`，`getJson(boolean)` 改为 `ApiResult.of(boolean)`。
 4. 将 `JsonPageConverter`、`JsonPageResponseFactory`、`DefaultJsonPageResponseFactory` 分别替换为 `ApiPageConverter`、`ApiPageResponseFactory`、`DefaultApiPageResponseFactory`。

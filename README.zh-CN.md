@@ -107,10 +107,11 @@ spring-boot-jpa-plus
 
 将 `${version}` 替换为需要使用的发布版本。
 
-> **版本说明**：本文档描述 **0.9.0** 版本能力，与 Maven 正式发布版本一致。
-> 0.9.0 在 0.8.x 基础上新增逻辑删除级联，补齐 `@since` 标注、基准回归门槛与 API 清理
-> （`VoConverter`、`QueryCriterion`）。包含不兼容重命名，升级前请阅读 [MIGRATION.md](MIGRATION.md)。
-> 完整变更见 [CHANGELOG](CHANGELOG.md#090-2026-12-17)，详情见[版本发布页](https://jpa.helpenx.com/version)。
+> **版本说明**：本文档描述 **1.0.0** 版本能力，与 Maven 正式发布版本一致。
+> 1.0.0 以 API 冻结与兼容承诺为主题：`core`、`autoconfigure`、`convert` 与 0.9.0 保持兼容，
+> `extension` 可选模块将统一响应更名为 `ApiResult` / `ApiPage*` 并移除单参 `convert(List)`。
+> 升级 `extension` 前请阅读 [MIGRATION.md](MIGRATION.md)。完整变更见
+> [CHANGELOG](CHANGELOG.md#100-2026-12-31)，详情见[版本发布页](https://jpa.helpenx.com/version)。
 
 ## 快速开始
 
