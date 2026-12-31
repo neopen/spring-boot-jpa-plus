@@ -2,6 +2,42 @@
 
 记录各版本之间需要人工修改代码的变更。未列出的 API 与配置项无行为变化，无需处理。
 
+## 0.9.0 → 1.0.0
+
+适用于 `main` 分支的 `1.0.0-SNAPSHOT` 与后续 `1.0.0` 正式版；`0.9.0` 仍为当前稳定版。完整变更见 [CHANGELOG.md](CHANGELOG.md)。
+
+### `extension.response.Json` 替换为 `JsonResult`
+
+`Json` 名称过于通用，1.0.0 起更名为 `JsonResult`，不保留兼容别名；静态方法 `getJson(boolean)` 更名为 `getResult(boolean)`。仅直接使用 `extension` 模块统一响应对象的代码需要修改。
+
+| 项 | 0.9.0 | 1.0.0 |
+| --- | --- | --- |
+| 响应类型 | `io.github.neopen.extension.response.Json<V>` | `io.github.neopen.extension.response.JsonResult<V>` |
+| 按布尔结果创建响应 | `Json.getJson(boolean)` | `JsonResult.getResult(boolean)` |
+
+```java
+// 0.9.0
+import io.github.neopen.extension.response.Json;
+
+public Json<List<OrderVo>> page(OrderQueryParam param) {
+    return Json.getSucc(orderService.page(param));
+}
+// 1.0.0
+import io.github.neopen.extension.response.JsonResult;
+
+public JsonResult<List<OrderVo>> page(OrderQueryParam param) {
+    return JsonResult.getSucc(orderService.page(param));
+}
+```
+
+`getSucc` / `getSuccs` / `getError` 方法签名不变；`JsonPageConverter`、`JsonPageResponseFactory`、`DefaultJsonPageResponseFactory` 类型名不变，仅返回值泛型中的 `Json` 替换为 `JsonResult`。未引入 `spring-boot-jpa-plus-extension` 的项目无需修改。
+
+### 升级步骤
+
+1. 正式版发布后将依赖版本改为 `1.0.0`；`1.0.0-SNAPSHOT` 期间使用快照仓库或本地安装。
+2. 全局替换 `io.github.neopen.extension.response.Json` 导入与类型引用为 `JsonResult`，并将 `Json.getJson(...)` 改为 `JsonResult.getResult(...)`。
+3. 执行 `mvn test` 确认通过。
+
 ## 0.8.x → 0.9.0
 
 0.9.0 仅有 3 处类型变更，均需修改代码；其余内容见 [CHANGELOG.md](CHANGELOG.md)。

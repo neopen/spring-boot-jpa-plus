@@ -648,7 +648,7 @@ public void submit(String orderNo) { }
 public void confirm(SubmitRequest request) { }
 ```
 
-Business keys are scoped per method and cached locally; duplicates raise `InvalidObjectException`. Token mode requires an HTTP request context and is skipped when the Servlet API is absent. The aspect is registered by the extension auto-configuration and can be disabled with `neopen.extension.idempotent.enabled=false`.
+Business keys are scoped per method and cached locally; duplicates raise `IllegalStateException`. Token mode requires an HTTP request context and is skipped when the Servlet API is absent. The aspect is registered by the extension auto-configuration and can be disabled with `neopen.extension.idempotent.enabled=false`.
 
 ## Rate Limiting
 

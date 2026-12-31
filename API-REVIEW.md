@@ -1,6 +1,8 @@
-# 公开 API 盘点与冻结草案
+# 公开 API 盘点与 1.0 冻结基线
 
-面向 1.0 的 API 冻结前置盘点。范围：`core`、`autoconfigure`、`convert`、`extension` 四个库模块的 `public` 类型，共 124 个、37 个包；`starter` 仅做依赖聚合，`examples` 不参与 API 承诺。
+面向 1.0 的 API 冻结盘点。盘点范围覆盖 `core`、`autoconfigure`、`convert`、`extension` 四个库模块的 `public` 类型，共 124 个、37 个包；`starter` 仅做依赖聚合，`examples` 不参与 API 承诺。
+
+**冻结范围约定**：1.0 兼容承诺只覆盖 `core`、`autoconfigure`、`convert` 三个模块的稳定类型与扩展点；`extension` 模块按 [FEATURE_SCOPE.md](FEATURE_SCOPE.md) 第五节作为可选模块冻结维护（仅修缺陷与安全问题，不再新增能力），不纳入 1.0 冻结基线，也不承诺跨版本兼容。
 
 ## 稳定性分级
 
@@ -51,15 +53,23 @@
 | `converter` | `BaseVoService`、`BasePredicateService`、`BaseServiceFactory`、`AbstractBaseService`、`VoConverter`、`ThrowingConsumer` |
 | `mapping` | `ParamField`、`ParamIgnore`、`ParamMapper` |
 
-### extension
+## extension 模块（可选，不纳入 1.0 冻结基线）
+
+`extension` 是独立发布、需单独引入的可选模块（`starter` 不聚合），当前类型如下，名称以 1.0.0-SNAPSHOT 为准：
 
 | 包 | 类型 |
 | --- | --- |
 | `annotation` | `Desensitize`、`Idempotent`、`RateLimit`、`RetryOnOptimisticLock`、`SlowLog`、`SysControllerLog`、`SysServiceLog` |
 | `desensitize` | `Desensitizes`、`DesensitizeType`、`DesensitizeModule` |
-| `response` | `Json`、`JsonPageConverter`、`JsonPageResponseFactory`、`DefaultJsonPageResponseFactory` |
+| `response` | `JsonResult`、`JsonPageConverter`、`JsonPageResponseFactory`、`DefaultJsonPageResponseFactory` |
 | `exception` | `RateLimitException` |
 | `cache` | `LRUCache` |
+
+维护规则：
+
+1. 冻结状态：只修缺陷与安全问题，不再扩展 Web 或通用中间件能力。
+2. 兼容承诺：模块整体不承诺跨版本兼容，升级时以该模块的 Javadoc 与 CHANGELOG 为准。
+3. 准入检查：不因其可选而复刻 `core` 能力；涉及持久化数据的扩展须满足 [FEATURE_SCOPE.md](FEATURE_SCOPE.md) 的准入三问。
 
 ## 扩展点与内部类型
 
@@ -81,10 +91,20 @@
 | API-1 | ~~`BaseVoCommom` 拼写错误~~（已解决：0.9 直接重命名为 `VoConverter`，方法改为 `convert`，不保留旧名） | 公开类型名带入 1.0 后难以修正 | 已完成 |
 | API-2 | ~~`condition.QueryCondition` 与 `query.QueryCondition` 同名~~（已解决：0.9 将 `query` 包的值类重命名为 `QueryCriterion`） | 通配导入时产生歧义 | 已完成 |
 | API-3 | ~~`MyLruCache` 与 `LRUCache` 并存~~（已解决：0.9 移除未使用的 `MyLruCache`，统一保留 `LRUCache`） | 职责重叠、命名不一致 | 已完成 |
-| API-4 | `JpaPlusException` 语义未声明 | 难以判断捕获边界 | 在 javadoc 中固定为「实体元数据或类型转换失败」，参数错误仍用 `IllegalArgumentException` |
-| API-5 | `Json` 名称过于通用 | 通配导入易冲突 | 保持现状，文档提示按需导入 |
+| API-4 | ~~`JpaPlusException` 语义未声明~~（已解决：Javadoc 已固定为「实体元数据非法、类型转换失败或反射调用异常」，并声明参数错误用 `IllegalArgumentException`、状态错误用 `IllegalStateException`） | 难以判断捕获边界 | 已完成 |
+| API-5 | ~~`Json` 名称过于通用~~（已解决：1.0.0-SNAPSHOT 重命名为 `JsonResult`，静态方法 `getJson(boolean)` 改为 `getResult(boolean)`，迁移方式见 [MIGRATION.md](MIGRATION.md)） | 通配导入易冲突 | 已完成 |
 | API-6 | ~~autoconfigure 包内 public 实现类较多~~（已解决：autoconfigure 的 11 个内部类型已补充 `@since` 与「内部实现，不承诺兼容」javadoc 标注） | 用户可能误用为 API | 已完成 |
 | API-7 | 0.9.0 新增公开注解 `LogicDeleteCascade` 用于声明逻辑删除级联（见 `persistence.logicdelete` 稳定 API） | 满足 1.0 前不新增公开类型的约束例外，已登记评审清单 | 已登记 |
+| API-8 | ~~`extension` 模块定位与 1.0 冻结范围冲突~~（已解决：定为可选模块，移出 1.0 冻结基线，仅修缺陷与安全） | 可选模块若纳入冻结会增加 1.0 兼容面 | 已完成 |
+
+## 0.9 / 1.0 前 API 清理
+
+| 变更 | 位置 | 说明 |
+| --- | --- | --- |
+| `Json` → `JsonResult` | `extension.response` | 名称过于通用，易与 JSON 相关类型通配导入冲突 |
+| `Json#getJson(boolean)` → `JsonResult#getResult(boolean)` | `extension.response` | 类更名后去掉重复的 Json 前缀 |
+
+以上变更位于 `extension` 可选模块，仍按「不兼容变更」记录在 CHANGELOG 与 MIGRATION 中。
 
 ## 0.8 已完成的一致性修正
 
@@ -112,12 +132,13 @@
 - 补齐隐式默认构造器的注释；静态工具类改为私有构造器，避免误实例化
 - 0.9.0 起 4 个库模块的 139 个主源码类型全部标注 `@since`（按首次发布版本填写，重命名后的 `VoConverter`、`QueryCriterion` 记为 0.9.0）
 
-## 1.0 冻结规则草案
+## 1.0 冻结规则
 
 1. 稳定与扩展点类型只做新增，不做删除或签名修改；必须变更时先标记 `@Deprecated(forRemoval = true)` 并保留至少一个次版本。
-2. 所有公开 API 标注 `@since`，内部类型在 javadoc 中显式写明「内部实现，不承诺兼容」。
-3. 破坏性变更只允许出现在次版本（0.x → 0.y）中，并在 CHANGELOG 的「不兼容变更」段落列明迁移方式。
-4. 1.0 发布时以本文档的稳定清单作为冻结基线，`autoconfigure` 内部类型不纳入兼容承诺。
+2. 所有公开 API 标注 `@since`，内部类型在 Javadoc 中显式写明「内部实现，不承诺兼容」。
+3. 1.0.0-SNAPSHOT 是最后一个允许破坏性调整的窗口；冻结后破坏性变更仅允许出现在主版本，并在 CHANGELOG 的「不兼容变更」段落列明迁移方式。
+4. 冻结基线：以本文档列出的 `core`、`autoconfigure`（`JpaPlusProperties`、`JpaPlusRoutingDataSource`）与 `convert` 稳定 / 扩展点类型为准，名称以 1.0.0-SNAPSHOT 为准（含 `JsonResult` 更名）；`extension` 模块与 `autoconfigure` 内部类型不纳入兼容承诺。
+5. 校验方式：1.0.0 发布前执行一次全量公开 API 与 0.9.0 的差异核对，确认除 [MIGRATION.md](MIGRATION.md) 已登记的 `Json` → `JsonResult` 外无其他签名变化；后续在 CI 中引入二进制兼容检查（如 japicmp 对比 1.0.0 基线制品），作为 1.x 的常规门禁。
 
 ## 弃用与移除政策
 

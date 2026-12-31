@@ -7,6 +7,29 @@
 
 ------
 
+## 未发布（1.0.0-SNAPSHOT）
+
+`main` 分支已切换为 `1.0.0-SNAPSHOT`，进行 1.0 API 冻结前的最后清理；已发布的最新稳定版本仍为 `0.9.0`。
+
+### 不兼容变更
+
+#### `Json` 重命名为 `JsonResult`
+
+`io.github.neopen.extension.response.Json` 名称过于通用，与 JSON 相关类型通配导入时容易冲突，1.0.0 起更名为 `JsonResult`，不保留兼容别名；静态方法 `getJson(boolean)` 同步更名为 `getResult(boolean)`。
+
+| 项 | 0.9.0 | 1.0.0 |
+| --- | --- | --- |
+| 响应类型 | `io.github.neopen.extension.response.Json<V>` | `io.github.neopen.extension.response.JsonResult<V>` |
+| 按布尔结果创建响应 | `Json.getJson(boolean)` | `JsonResult.getResult(boolean)` |
+
+其余静态方法（`getSucc` / `getSuccs` / `getError`）与 `JsonPageConverter`、`JsonPageResponseFactory`、`DefaultJsonPageResponseFactory` 类型名保持不变。该变更位于独立的 `extension` 可选模块，`starter` 不聚合，不影响仅使用 `core` / `convert` 的项目。迁移步骤见 [MIGRATION.md](MIGRATION.md)。
+
+### 质量
+
+- `core` 行覆盖率门槛由 70% 提升至 73%，`autoconfigure` 由 72% 提升至 80%（0.9.0 基线为 74.04% / 81.57%）。
+- `extension` 模块明确为可选模块，不纳入 1.0 冻结基线，仅修缺陷与安全问题。
+- README 中幂等重复提交的异常描述修正为 `IllegalStateException`（与 0.8 起的实现一致）。
+
 ## 0.9.0 (2026-12-17)
 
 0.9.0 是 1.0 之前的最后一个功能与质量版本：完成 3 处类型重命名/移除，新增逻辑删除级联，补齐 `@since` 标注、迁移说明、弃用政策与基准回归门槛，并修复 Tomcat 制品版本覆盖。包含不兼容变更，升级前请阅读 [MIGRATION.md](MIGRATION.md)。

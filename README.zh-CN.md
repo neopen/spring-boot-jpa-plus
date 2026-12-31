@@ -740,7 +740,7 @@ public void submit(String orderNo) { }
 public void confirm(SubmitRequest request) { }
 ```
 
-业务键按方法隔离并缓存在本地，重复提交抛 `InvalidObjectException`。令牌模式依赖 HTTP 请求上下文，缺少 Servlet API 时自动跳过。切面由扩展自动配置注册，可通过 `neopen.extension.idempotent.enabled=false` 关闭。
+业务键按方法隔离并缓存在本地，重复提交抛 `IllegalStateException`。令牌模式依赖 HTTP 请求上下文，缺少 Servlet API 时自动跳过。切面由扩展自动配置注册，可通过 `neopen.extension.idempotent.enabled=false` 关闭。
 
 ## 接口限流
 

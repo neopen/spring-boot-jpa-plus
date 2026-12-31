@@ -5,11 +5,11 @@
 ## 一、版本与坐标
 
 - [x] 根 `pom.xml`、6 个发布子模块与 benchmarks / demo 版本均为 `0.9.0`
-- [ ] 标签为 `v0.9.0`（CI 会执行 `versions:set`，无需手改发布版本）
+- [x] 标签为 `v0.9.0`（已核验标签存在；CI 会执行 `versions:set`，无需手改发布版本）
 - [x] `CHANGELOG.md` 的 0.9.0 段落注明发布日期（2026-12-17），依赖坐标更新为 `0.9.0`
 - [x] `MIGRATION.md` 覆盖 0.8.x → 0.9.0 的 3 处类型变更（`VoConverter`、`QueryCriterion`、移除 `MyLruCache`）
-- [ ] 官网版本页（jpa-website 仓库 `version.md` / `en/version.md`）更新为 `0.9.0`，与 README、ROADMAP 描述一致
-- [ ] 无遗留的 `0.8.1` / `0.9.0-SNAPSHOT` 引用（CHANGELOG 历史段落除外）
+- [x] 官网版本页（jpa-website 仓库 `version.md` / `en/version.md`）更新为 `0.9.0`，与 README、ROADMAP 描述一致（2026-12-31 同步并补充 1.0.0-SNAPSHOT 说明）
+- [x] 无遗留的 `0.8.1` / `0.9.0-SNAPSHOT` 引用（CHANGELOG 历史段落除外）
 
 ## 二、构建与测试
 
@@ -62,11 +62,11 @@
 
 ## 七、发布后验证
 
-- [ ] Central 可解析 `io.github.neopen:spring-boot-jpa-plus-starter:0.9.0`
+- [x] Central 可解析 `io.github.neopen:spring-boot-jpa-plus-starter:0.9.0`（2026-12-31 核验：POM、5 个模块的 sources 与 javadoc 均返回 200；starter 无 javadoc 属预期）
 - [ ] 新建空 Spring Boot 项目引入 starter，启动无报错、自动配置生效
-- [ ] GitHub Packages 同步可拉取
-- [ ] GitHub Release 已生成并附带发布说明
-- [ ] 发布后决定 `main` 下一版本：`0.10.0-SNAPSHOT`（按 0.9 反馈）或进入 1.0 准备
+- [ ] GitHub Packages 同步可拉取（需认证 token 核验，以发布流水线日志为准）
+- [x] GitHub Release 已生成并附带发布说明（`v0.9.0`，2026-12-17）
+- [x] 发布后决定 `main` 下一版本：已定为 `1.0.0-SNAPSHOT`，进入 1.0 冻结准备（见 ROADMAP 1.0 范围）
 
 ## 八、回滚预案
 
